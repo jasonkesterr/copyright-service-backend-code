@@ -1,0 +1,12 @@
+grant usage on schema checkout to ukcs_checkout_app, ukcs_checkout_reader;
+grant select, insert on checkout.checkout_quote to ukcs_checkout_app;
+grant select on checkout.checkout_quote to ukcs_checkout_reader;
+grant select, insert, update, delete on checkout.request_idempotency to ukcs_checkout_app;
+grant select, insert, update, delete on checkout.outbox_message to ukcs_checkout_app;
+grant select, insert on checkout.inbox_message to ukcs_checkout_app;
+grant select on checkout.inbox_message to ukcs_checkout_reader;
+grant select on checkout.product to ukcs_checkout_app;
+grant select on checkout.product to ukcs_checkout_reader;
+grant select, insert on checkout.quote_line to ukcs_checkout_app;
+grant select on checkout.quote_line to ukcs_checkout_reader;
+revoke execute on all functions in schema checkout from public;

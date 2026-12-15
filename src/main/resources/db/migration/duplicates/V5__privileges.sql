@@ -1,0 +1,10 @@
+grant usage on schema duplicates to ukcs_duplicates_app, ukcs_duplicates_reader;
+grant select, insert, update on duplicates.download_grant to ukcs_duplicates_app;
+grant select on duplicates.download_grant to ukcs_duplicates_reader;
+grant select, insert, update on duplicates.download_claim to ukcs_duplicates_app;
+grant select on duplicates.download_claim to ukcs_duplicates_reader;
+grant select, insert, update, delete on duplicates.request_idempotency to ukcs_duplicates_app;
+grant select, insert, update, delete on duplicates.outbox_message to ukcs_duplicates_app;
+grant select, insert on duplicates.inbox_message to ukcs_duplicates_app;
+grant select on duplicates.inbox_message to ukcs_duplicates_reader;
+revoke execute on all functions in schema duplicates from public;

@@ -56,7 +56,7 @@ def main():
     row = json.loads(db("""select row_to_json(p) from (
         select manifest,manifest_key,manifest_version,manifest_sha256,manifest_sha512,
                timestamp_key,timestamp_version,certificate_key,certificate_version
-        from evidence_certificate where status='VALID'
+        from evidence.evidence_certificate where status='VALID'
         ) p"""))
     manifest = json.loads(row["manifest"])
     file, = manifest["files"]

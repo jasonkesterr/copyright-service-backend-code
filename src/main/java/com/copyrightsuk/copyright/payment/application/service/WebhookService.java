@@ -19,7 +19,7 @@ public class WebhookService {
   private final boolean live;
 
   public WebhookService(
-      JdbcTemplate jdbc,
+      @org.springframework.beans.factory.annotation.Qualifier("paymentJdbc") JdbcTemplate jdbc,
       DurableJobs jobs,
       ObjectMapper json,
       @Value("${copyright.stripe.webhook-secret}") String secret,
@@ -61,7 +61,7 @@ public class WebhookService {
     int inserted =
         jdbc.update(
             "insert into"
-                + " payment_webhook_inbox(event_id,event_type,intent_id,order_id,received_at,status)"
+                + " payment.payment_webhook_inbox(event_id,event_type,intent_id,order_id,received_at,status)"
                 + " values (?,?,?,?,current_timestamp,?) on conflict do nothing",
             event.getId(),
             event.getType(),
@@ -76,6 +76,7 @@ public class WebhookService {
           Map.of("eventId", event.getId(), "orderId", order, "intentId", intent));
     else
       jdbc.update(
-          "update payment_webhook_inbox set status='IGNORED' where event_id=?", event.getId());
+          "update payment.payment_webhook_inbox set status='IGNORED' where event_id=?",
+          event.getId());
   }
 }

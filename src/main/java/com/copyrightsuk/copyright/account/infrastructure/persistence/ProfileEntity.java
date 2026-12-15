@@ -3,11 +3,11 @@ package com.copyrightsuk.copyright.account.infrastructure.persistence;
 import com.copyrightsuk.copyright.shared.utility.VersionedEntity;
 import com.copyrightsuk.copyright.shared.validation.Address;
 import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
-@Table(name = "account_profile")
+@Table(schema = "account", name = "account_profile")
 public class ProfileEntity extends VersionedEntity {
   public String email;
   public boolean emailVerified;
@@ -15,11 +15,13 @@ public class ProfileEntity extends VersionedEntity {
   public String organization;
   public String phone;
 
-  @JdbcTypeCode(SqlTypes.JSON)
-  public Address shippingAddress;
-
-  @JdbcTypeCode(SqlTypes.JSON)
-  public Address billingAddress;
+  @ElementCollection
+  @CollectionTable(
+      schema = "account",
+      name = "profile_address",
+      joinColumns = @JoinColumn(name = "profile_id"))
+  @MapKeyColumn(name = "purpose")
+  public Map<String, Address> addresses = new HashMap<>();
 
   protected ProfileEntity() {}
 

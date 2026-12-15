@@ -1,0 +1,11 @@
+grant usage on schema account to ukcs_account_app, ukcs_account_reader;
+grant select, insert, update on account.account_profile to ukcs_account_app;
+grant select on account.account_profile to ukcs_account_reader;
+grant select, insert, update, delete on account.pending_address to ukcs_account_app;
+grant select, insert, update, delete on account.request_idempotency to ukcs_account_app;
+grant select, insert, update, delete on account.outbox_message to ukcs_account_app;
+grant select, insert on account.inbox_message to ukcs_account_app;
+grant select on account.inbox_message to ukcs_account_reader;
+grant select, insert, update, delete on account.profile_address to ukcs_account_app;
+grant select on account.profile_address to ukcs_account_reader;
+revoke execute on all functions in schema account from public;

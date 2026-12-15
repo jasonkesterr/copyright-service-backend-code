@@ -28,9 +28,11 @@ public final class RegistrationResponses {
       String sha512,
       String status) {}
 
+  @jakarta.persistence.Embeddable
   public record Certificate(
       String certificateCode, int versionNumber, Instant issuedAt, String status, String url) {}
 
+  @jakarta.persistence.Embeddable
   public record Transfer(
       String transferId,
       String registrationId,

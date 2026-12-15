@@ -2,12 +2,13 @@ name: copyright-service
 services:
   postgres:
     image: postgres:17-alpine
+    command: ["postgres","-c","max_prepared_transactions=100"]
     environment:
       POSTGRES_USER: copyright
       POSTGRES_DB: copyright
       POSTGRES_PASSWORD: ${DB_PASSWORD:?run scripts/setup-local.sh}
     ports: ["127.0.0.1:5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes: [module_pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U copyright"]
       interval: 5s
@@ -37,7 +38,7 @@ services:
       RUSTFS_REGION: eu-west-2
       RUSTFS_CONSOLE_ENABLE: "true"
     ports: ["127.0.0.1:9000:9000","127.0.0.1:9001:9001"]
-    volumes: [objects:/data]
+    volumes: [module_objects:/data]
   buckets:
     image: amazon/aws-cli:2.27.49
     depends_on: [storage]
@@ -67,6 +68,6 @@ services:
     command: ["python","/app/tsa.py"]
     ports: ["127.0.0.1:8083:8083"]
 volumes:
-  pgdata:
-  objects:
+  module_pgdata:
+  module_objects:
   virusdb:

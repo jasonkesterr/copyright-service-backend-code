@@ -1,0 +1,10 @@
+grant usage on schema fulfillment to ukcs_fulfillment_app, ukcs_fulfillment_reader;
+grant select, insert, update, delete on fulfillment.request_idempotency to ukcs_fulfillment_app;
+grant select, insert, update, delete on fulfillment.outbox_message to ukcs_fulfillment_app;
+grant select, insert on fulfillment.inbox_message to ukcs_fulfillment_app;
+grant select on fulfillment.inbox_message to ukcs_fulfillment_reader;
+grant select, insert on fulfillment.shipment to ukcs_fulfillment_app;
+grant select on fulfillment.shipment to ukcs_fulfillment_reader;
+grant select, insert on fulfillment.shipment_item to ukcs_fulfillment_app;
+grant select on fulfillment.shipment_item to ukcs_fulfillment_reader;
+revoke execute on all functions in schema fulfillment from public;

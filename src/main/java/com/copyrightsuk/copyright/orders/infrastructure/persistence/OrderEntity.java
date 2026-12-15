@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "customer_order")
+@Table(schema = "orders", name = "customer_order")
 public class OrderEntity extends VersionedEntity {
   public String ownerId;
   public String orderNumber;

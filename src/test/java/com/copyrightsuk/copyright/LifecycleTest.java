@@ -169,7 +169,7 @@ class LifecycleTest {
  final OrderItemRepository lines=mock(OrderItemRepository.class);
  final PaymentGateway payment=mock(PaymentGateway.class);
  final TransferApi transfers=mock(TransferApi.class);
- final OrderService service=new OrderService(orders,lines,mock(CheckoutApi.class),api,uploads,transfers,payment,policy,audit,jobs,clock);
+ final OrderService service=new OrderService(orders,lines,mock(CheckoutApi.class),api,uploads,transfers,payment,policy,audit,jobs,clock,mock(org.springframework.context.ApplicationEventPublisher.class));
  final OrderEntity order=new OrderEntity();
  final OrderItemEntity line=new OrderItemEntity();
  final String oid=order.id();

@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "ownership_transfer")
+@Table(schema = "transfer", name = "ownership_transfer")
 public class TransferEntity extends VersionedEntity {
   public String registrationId;
   public String initiatorId;

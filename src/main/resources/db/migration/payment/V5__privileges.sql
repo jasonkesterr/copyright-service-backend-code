@@ -1,0 +1,14 @@
+grant usage on schema payment to ukcs_payment_app, ukcs_payment_reader;
+grant select, insert, update, delete on payment.payment_webhook_inbox to ukcs_payment_app;
+grant select on payment.payment_webhook_inbox to ukcs_payment_reader;
+grant select, insert, update, delete on payment.request_idempotency to ukcs_payment_app;
+grant select, insert, update, delete on payment.outbox_message to ukcs_payment_app;
+grant select, insert on payment.inbox_message to ukcs_payment_app;
+grant select on payment.inbox_message to ukcs_payment_reader;
+grant select, insert, update on payment.payment_intent to ukcs_payment_app;
+grant select on payment.payment_intent to ukcs_payment_reader;
+grant select, insert on payment.payment_attempt to ukcs_payment_app;
+grant select on payment.payment_attempt to ukcs_payment_reader;
+grant select, insert on payment.refund to ukcs_payment_app;
+grant select on payment.refund to ukcs_payment_reader;
+revoke execute on all functions in schema payment from public;

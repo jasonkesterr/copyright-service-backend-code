@@ -178,10 +178,10 @@ def exercise(peer):
     webhook(raw + b" ", signed, 400)
     webhook(*peer.event(intent, live=True), 400)
     webhook(*peer.event(intent, age=600), 400)
-    require(database("select count(*) from payment_webhook_inbox") == "0", "Invalid event persisted")
+    require(database("select count(*) from payment.payment_webhook_inbox") == "0", "Invalid event persisted")
     reads = peer.reads[intent["id"]]
     webhook(raw, signed)
-    processed = "select count(*) from payment_webhook_inbox where status='PROCESSED'"
+    processed = "select count(*) from payment.payment_webhook_inbox where status='PROCESSED'"
     wait_for(processed, "1")
     require(peer.reads[intent["id"]] > reads and call(path)["status"] == "PENDING_PAYMENT",
             "Early webhook incorrectly caused settlement")
@@ -192,10 +192,10 @@ def exercise(peer):
     webhook(raw, signed)
     webhook(*peer.event(intent))
     wait_for(processed, "3")
-    wait_for("select count(*) from customer_order where status='COMPLETED'", "1", 210)
-    require(database("select count(*) from payment_webhook_inbox") == "3", "Repeated event stored")
+    wait_for("select count(*) from orders.customer_order where status='COMPLETED'", "1", 210)
+    require(database("select count(*) from payment.payment_webhook_inbox") == "3", "Repeated event stored")
     for action in ("PAYMENT_SETTLED", "CERTIFICATE_ISSUED"):
-        require(database("select count(*) from audit_event where action='" + action + "'") == "1",
+        require(database("select count(*) from audit.audit_event where action='" + action + "'") == "1",
                 "Repeated or missing " + action)
     require(call(path)["paymentStatus"] == "PAID", "Order not marked as paid")
     call(path + "/cancel", {"reason": "Settlement race test"}, expect=409)

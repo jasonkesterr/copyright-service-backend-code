@@ -42,7 +42,7 @@ public class UploadService implements UploadApi {
       BusinessPolicy policy,
       AuditApi audit,
       Clock clock,
-      JdbcTemplate jdbc,
+      @org.springframework.beans.factory.annotation.Qualifier("uploadJdbc") JdbcTemplate jdbc,
       MalwareScanner scanner,
       PlatformTransactionManager tm) {
     this.uploads = uploads;
@@ -99,7 +99,7 @@ public class UploadService implements UploadApi {
   private void release(UploadEntity u) {
     if (!u.reservationReleased) {
       jdbc.update(
-          "update upload_quota set reserved_bytes=reserved_bytes-? where owner_id=?",
+          "update upload.upload_quota set reserved_bytes=reserved_bytes-? where owner_id=?",
           u.byteSize,
           u.ownerId);
       u.reservationReleased = true;
@@ -134,11 +134,12 @@ public class UploadService implements UploadApi {
             : drafts.findById(u.targetId).orElseThrow().registrationId;
     if (count(u) > 10000) throw ApiException.invalid("Too many multipart parts");
     jdbc.update(
-        "insert into upload_quota(owner_id,reserved_bytes) values (?,0) on conflict do nothing",
+        "insert into upload.upload_quota(owner_id,reserved_bytes) values (?,0) on conflict do"
+            + " nothing",
         owner);
     int reserved =
         jdbc.update(
-            "update upload_quota set reserved_bytes=reserved_bytes+? where owner_id=? and"
+            "update upload.upload_quota set reserved_bytes=reserved_bytes+? where owner_id=? and"
                 + " reserved_bytes <= ?",
             u.byteSize,
             owner,
@@ -170,6 +171,12 @@ public class UploadService implements UploadApi {
                 parts.stream().map(p -> new StorageApi.Part(p.partNumber(), p.etag())).toList())))
       throw ApiException.invalid("Part ETags do not match storage");
     var object = storage.complete(u.storageKey, u.providerUploadId, listed);
+    for (var part : parts)
+      jdbc.update(
+          "insert into upload.upload_part(upload_id,part_number,etag) values (?,?,?)",
+          u.id(),
+          part.partNumber(),
+          part.etag());
     u.storageVersion = object.versionId();
     u.status = object.size() == u.byteSize ? "STAGED" : "QUARANTINED";
     if (u.status.equals("STAGED") && u.targetType.equals("REGISTRATION_VERSION"))

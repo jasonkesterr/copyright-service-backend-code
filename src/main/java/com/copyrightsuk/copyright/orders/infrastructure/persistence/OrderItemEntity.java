@@ -5,11 +5,9 @@ import com.copyrightsuk.copyright.registration.RegistrationApi.FileReference;
 import com.copyrightsuk.copyright.shared.utility.VersionedEntity;
 import jakarta.persistence.*;
 import java.util.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "order_item")
+@Table(schema = "orders", name = "order_item")
 public class OrderItemEntity extends VersionedEntity {
   public String orderId;
 
@@ -27,6 +25,12 @@ public class OrderItemEntity extends VersionedEntity {
   public String status = "PENDING_PAYMENT";
   public String trackingNumber;
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "orders",
+      name = "order_item_file",
+      joinColumns = @JoinColumn(name = "item_id"))
+  @OrderColumn(name = "position")
+  @org.hibernate.annotations.OptimisticLock(excluded = true)
   public List<FileReference> files = new ArrayList<>();
 }

@@ -86,6 +86,7 @@ public interface RegistrationApi {
       String transferId,
       String frozenBy) {}
 
+  @jakarta.persistence.Embeddable
   record FileReference(
       String id,
       String fileName,

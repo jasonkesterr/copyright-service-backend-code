@@ -1,0 +1,14 @@
+grant usage on schema upload to ukcs_upload_app, ukcs_upload_reader;
+grant select, insert, update, delete on upload.upload_quota to ukcs_upload_app;
+grant select on upload.upload_quota to ukcs_upload_reader;
+grant select, insert, update, delete on upload.transfer_evidence_draft to ukcs_upload_app;
+grant select on upload.transfer_evidence_draft to ukcs_upload_reader;
+grant select, insert, update on upload.upload_session to ukcs_upload_app;
+grant select on upload.upload_session to ukcs_upload_reader;
+grant select, insert, update, delete on upload.request_idempotency to ukcs_upload_app;
+grant select, insert, update, delete on upload.outbox_message to ukcs_upload_app;
+grant select, insert on upload.inbox_message to ukcs_upload_app;
+grant select on upload.inbox_message to ukcs_upload_reader;
+grant select, insert on upload.upload_part to ukcs_upload_app;
+grant select on upload.upload_part to ukcs_upload_reader;
+revoke execute on all functions in schema upload from public;

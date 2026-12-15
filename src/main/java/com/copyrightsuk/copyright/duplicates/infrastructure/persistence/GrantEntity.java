@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "download_grant")
+@Table(schema = "duplicates", name = "download_grant")
 public class GrantEntity extends VersionedEntity {
   public String orderId, itemId, ownerId, registrationId, versionId;
   public Instant expiresAt;

@@ -1,5 +1,6 @@
 package com.copyrightsuk.copyright.shared.utility;
 
+import com.copyrightsuk.copyright.shared.database.ModuleDatabases;
 import com.copyrightsuk.copyright.shared.exception.ApiException;
 import java.time.*;
 import java.util.*;
@@ -14,8 +15,14 @@ public class DurableJobs {
   private final JdbcTemplate jdbc;
   private final ObjectMapper json;
   private final Clock clock;
+  private final ModuleDatabases databases;
 
-  public DurableJobs(JdbcTemplate jdbc, ObjectMapper json, Clock clock) {
+  public DurableJobs(
+      @org.springframework.beans.factory.annotation.Qualifier("operationsJdbc") JdbcTemplate jdbc,
+      ObjectMapper json,
+      Clock clock,
+      ModuleDatabases databases) {
+    this.databases = databases;
     this.jdbc = jdbc;
     this.json = json;
     this.clock = clock;
@@ -25,9 +32,47 @@ public class DurableJobs {
   public String enqueue(String type, String key, Object payload) {
     String id = UUID.randomUUID().toString();
     String data = json.writeValueAsString(payload);
+    String source =
+        switch (type) {
+          case "PAYMENT_WEBHOOK" -> "payment";
+          case "PROFILE_EXPORT" -> "privacy";
+          case "SEND_EMAIL", "TRANSFER_CERTIFICATE", "REFUND_TRANSFER" -> "transfer";
+          case "PREPARE_PAYMENT",
+              "SEAL_VERSION",
+              "CREATE_DUPLICATE_GRANT",
+              "DISPATCH_NOTIFICATION",
+              "RECONCILE_PAYMENT" ->
+              "orders";
+          default -> throw new IllegalArgumentException("Unregistered job producer");
+        };
+    // Handoff is atomic in the XA deployment. Only identifiers go in the producer journal.
+    var producer = databases.jdbc(source);
+    var outbox = source + ".outbox_message";
+    var eventId = UUID.randomUUID();
+    int fresh =
+        producer.update(
+            "insert into "
+                + outbox
+                + "(event_id,destination,event_type,dedup_key,payload) values (?,'operations',?,?,"
+                + "jsonb_build_object('jobId',?::text)) on conflict (dedup_key) do nothing",
+            eventId,
+            type,
+            key,
+            id);
+    if (fresh == 0)
+      return jdbc.queryForObject(
+          "select id from operations.durable_job where dedup_key=? and job_type=?",
+          String.class,
+          key,
+          type);
+    jdbc.update(
+        "insert into operations.inbox_message(event_id,producer,event_type) values(?,?,?)",
+        eventId,
+        source,
+        type);
     jdbc.update(
         "insert into"
-            + " durable_job(id,job_type,dedup_key,payload,status,attempts,available_at,created_at)"
+            + " operations.durable_job(id,job_type,dedup_key,payload,status,attempts,available_at,created_at)"
             + " values (?,?,?,?::jsonb,'QUEUED',0,?,?) on conflict (dedup_key) do nothing",
         id,
         type,
@@ -35,14 +80,18 @@ public class DurableJobs {
         data,
         java.sql.Timestamp.from(clock.instant()),
         java.sql.Timestamp.from(clock.instant()));
-    id = jdbc.queryForObject("select id from durable_job where dedup_key=?", String.class, key);
+    id =
+        jdbc.queryForObject(
+            "select id from operations.durable_job where dedup_key=?", String.class, key);
     jdbc.update(
-        "insert into event_outbox(id,job_id,event_type,created_at) values (?,?,?,?) on conflict"
-            + " (job_id) do nothing",
+        "insert into operations.event_outbox(id,job_id,event_type,created_at) values (?,?,?,?) on"
+            + " conflict (job_id) do nothing",
         UUID.randomUUID().toString(),
         id,
         type,
         java.sql.Timestamp.from(clock.instant()));
+    producer.update(
+        "update " + outbox + " set attempts=1,delivered_at=now() where event_id=?", eventId);
     return id;
   }
 
@@ -50,9 +99,9 @@ public class DurableJobs {
   public Optional<Job> claim() {
     var rows =
         jdbc.queryForList(
-            "select id,job_type,payload,attempts from durable_job where (status='QUEUED' and"
-                + " available_at<=?) or (status='RUNNING' and lease_until<?) order by created_at"
-                + " for update skip locked limit 1",
+            "select id,job_type,payload,attempts from operations.durable_job where (status='QUEUED'"
+                + " and available_at<=?) or (status='RUNNING' and lease_until<?) order by"
+                + " created_at for update skip locked limit 1",
             java.sql.Timestamp.from(clock.instant()),
             java.sql.Timestamp.from(clock.instant()));
     if (rows.isEmpty()) return Optional.empty();
@@ -60,13 +109,14 @@ public class DurableJobs {
     String id = (String) r.get("id"), lease = UUID.randomUUID().toString();
     int attempts = ((Number) r.get("attempts")).intValue() + 1;
     jdbc.update(
-        "update durable_job set status='RUNNING',attempts=?,lease_token=?,lease_until=? where id=?",
+        "update operations.durable_job set status='RUNNING',attempts=?,lease_token=?,lease_until=?"
+            + " where id=?",
         attempts,
         lease,
         java.sql.Timestamp.from(clock.instant().plusSeconds(900)),
         id);
     jdbc.update(
-        "update event_outbox set delivered_at=? where job_id=?",
+        "update operations.event_outbox set delivered_at=? where job_id=?",
         java.sql.Timestamp.from(clock.instant()),
         id);
     return Optional.of(
@@ -81,7 +131,7 @@ public class DurableJobs {
   @Transactional
   public void complete(Job job) {
     if (jdbc.update(
-            "update durable_job set"
+            "update operations.durable_job set"
                 + " status='COMPLETED',completed_at=?,lease_token=null,lease_until=null where id=?"
                 + " and lease_token=?",
             java.sql.Timestamp.from(clock.instant()),
@@ -93,7 +143,7 @@ public class DurableJobs {
   @Transactional
   public void fail(Job job, Throwable failure) {
     jdbc.update(
-        "update durable_job set"
+        "update operations.durable_job set"
             + " status=?,available_at=?,failure_code=?,lease_token=null,lease_until=null where id=?"
             + " and lease_token=?",
         job.attempts() >= 5 ? "FAILED" : "QUEUED",
@@ -108,13 +158,15 @@ public class DurableJobs {
   public String retry(String id) {
     int changed =
         jdbc.update(
-            "update durable_job set status='QUEUED',attempts=0,available_at=?,failure_code=null"
-                + " where id=? and status='FAILED'",
+            "update operations.durable_job set"
+                + " status='QUEUED',attempts=0,available_at=?,failure_code=null where id=? and"
+                + " status='FAILED'",
             java.sql.Timestamp.from(clock.instant()),
             id);
     if (changed == 0) {
-      if (jdbc.queryForObject("select count(*) from durable_job where id=?", Long.class, id) == 0)
-        throw ApiException.missing();
+      if (jdbc.queryForObject(
+              "select count(*) from operations.durable_job where id=?", Long.class, id)
+          == 0) throw ApiException.missing();
       throw ApiException.conflict("Only failed jobs can be retried");
     }
     return id;

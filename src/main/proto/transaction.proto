@@ -1,0 +1,13 @@
+syntax = "proto3";
+package copyright.internal.v1;
+import "google/protobuf/struct.proto";
+
+// Bound to the peer identity. format, global and branch form a JTA Xid.
+// Binary fields use Base64. Never expose this service on a public listener.
+service Transaction {
+  rpc Execute(google.protobuf.Struct) returns (google.protobuf.Struct);
+  rpc Prepare(google.protobuf.Struct) returns (google.protobuf.Struct);
+  rpc Commit(google.protobuf.Struct) returns (google.protobuf.Struct);
+  rpc Rollback(google.protobuf.Struct) returns (google.protobuf.Struct);
+  rpc Recover(google.protobuf.Struct) returns (google.protobuf.Struct);
+}

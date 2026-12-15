@@ -4,7 +4,15 @@ Single Spring Boot application in `com.copyrightsuk.copyright`. Maven coordinate
 
 ## Verification status
 
-The 15 December 2026 clean build passed all 44 tests and the Spring Modulith checks. JaCoCo measured 94.68% line and 85.17% branch coverage. See [the verification record](VERIFICATION.md) for the test scope, artifact checksums and outstanding provider acceptance work.
+The 15 December 2026 PostgreSQL branch build passed all 47 tests and Spring Modulith verification. JaCoCo measured 91.39% line and 81.25% branch coverage. See [the verification record](VERIFICATION.md) for the test scope, artifact checksums and outstanding provider acceptance work.
+
+## PostgreSQL model
+
+**Use a fresh database for this branch.** The 14 module histories replace the legacy public-schema baseline. The supplied Compose file selects new named volumes and enables prepared transactions. Keep the original data and any existing object store separate. Do not run the combined standalone scripts on a Flyway-managed installation.
+
+Start with the [database design and API crosswalk](DATABASE_DESIGN.md), [editable ERD](DATABASE_ERD.drawio), [PNG](DATABASE_ERD.png) and [column dictionary](DATA_DICTIONARY.csv). The [migration strategy](DATABASE_MIGRATION_STRATEGY.md) explains per-module database configuration and the optional private audit process. The [backup runbook](DATABASE_BACKUP_RECOVERY.md) covers restore drills and unresolved transaction decisions.
+
+For non-local profiles provision the owner and application roles separately, supply each module login and set a unique XA node plus durable journal. PostgreSQL must support prepared transactions. The default application process hosts all modules and the REST API.
 
 ## Run on a stable workstation
 
@@ -13,6 +21,7 @@ Use Git, Bash, Java 25, Docker Compose, Python 3 and OpenSSL. Set `COPYRIGHT_JAV
 ```bash
 git clone https://github.com/jasonkesterr/copyright-service-backend-code.git
 cd copyright-service-backend-code
+git switch codex/postgresql-modular-database
 source scripts/use-java25.sh
 java -version
 docker info

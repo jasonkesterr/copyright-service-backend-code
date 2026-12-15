@@ -2,6 +2,7 @@ package com.copyrightsuk.copyright.shared.validation;
 
 import jakarta.validation.constraints.*;
 
+@jakarta.persistence.Embeddable
 public record Address(
     @NotBlank @Size(max = 200) String line1,
     @Size(max = 200) String line2,

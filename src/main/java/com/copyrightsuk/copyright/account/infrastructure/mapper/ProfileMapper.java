@@ -14,7 +14,7 @@ public final class ProfileMapper {
         e.name,
         e.organization,
         e.phone,
-        e.shippingAddress,
-        e.billingAddress);
+        e.addresses.get("SHIPPING"),
+        e.addresses.get("BILLING"));
   }
 }

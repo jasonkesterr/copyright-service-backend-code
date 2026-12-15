@@ -13,8 +13,9 @@ public interface UploadRepository extends JpaRepository<UploadEntity, String> {
 
   @Query(
       value =
-          "select * from upload_session where status='STAGED' and (verification_lease is null or"
-              + " verification_lease < :now) order by created_at for update skip locked limit 1",
+          "select * from upload.upload_session where status='STAGED' and (verification_lease is"
+              + " null or verification_lease < :now) order by created_at for update skip locked"
+              + " limit 1",
       nativeQuery = true)
   Optional<UploadEntity> nextStaged(Instant now);
 

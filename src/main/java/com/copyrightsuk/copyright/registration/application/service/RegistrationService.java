@@ -142,13 +142,7 @@ public class RegistrationService implements RegistrationApi {
               var current = cb.equal(root.get("ownerId"), owner);
               var former =
                   cb.and(
-                      cb.not(current),
-                      cb.isTrue(
-                          cb.function(
-                              "jsonb_exists",
-                              Boolean.class,
-                              root.get("formerOwners"),
-                              cb.literal(owner))));
+                      cb.not(current), cb.isMember(owner, root.<List<String>>get("formerOwners")));
               if (status == null) p.add(cb.or(current, former));
               else if (status.equals("TRANSFERRED")) p.add(former);
               else p.add(cb.and(current, cb.equal(root.get("status"), status)));
@@ -369,6 +363,7 @@ public class RegistrationService implements RegistrationApi {
         || !order.equals(r.frozenBy)
         || v.files.stream().anyMatch(f -> !f.status().equals("SEALED")))
       throw ApiException.conflict("Evidence is not ready to seal");
+    versions.flush(); // Persist the final file references before the database seals their parent.
     v.status = "SEALED";
     v.manifestSha256 = h256;
     v.manifestSha512 = h512;

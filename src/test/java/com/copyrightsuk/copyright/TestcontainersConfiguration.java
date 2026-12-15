@@ -12,6 +12,7 @@ class TestcontainersConfiguration {
   @Bean
   @ServiceConnection
   PostgreSQLContainer postgresContainer() {
-    return new PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"));
+    return new PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"))
+        .withCommand("postgres", "-c", "max_prepared_transactions=100");
   }
 }

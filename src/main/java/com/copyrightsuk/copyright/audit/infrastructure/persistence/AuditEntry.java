@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "audit_event")
+@Table(schema = "audit", name = "audit_event")
 public class AuditEntry {
   @Id public String id;
   public String actorId;

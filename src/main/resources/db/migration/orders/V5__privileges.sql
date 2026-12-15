@@ -1,0 +1,11 @@
+grant usage on schema orders to ukcs_orders_app, ukcs_orders_reader;
+grant select, insert, update on orders.customer_order to ukcs_orders_app;
+grant select on orders.customer_order to ukcs_orders_reader;
+grant select, insert, update on orders.order_item to ukcs_orders_app;
+grant select on orders.order_item to ukcs_orders_reader;
+grant select, insert, update, delete on orders.request_idempotency to ukcs_orders_app;
+grant select, insert, update, delete on orders.outbox_message to ukcs_orders_app;
+grant select, insert on orders.inbox_message to ukcs_orders_app;
+grant select on orders.inbox_message to ukcs_orders_reader;
+revoke execute on all functions in schema orders from public;
+grant select, insert on orders.order_item_file to ukcs_orders_app;

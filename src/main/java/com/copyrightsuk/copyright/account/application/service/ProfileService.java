@@ -15,8 +15,8 @@ import com.copyrightsuk.copyright.shared.validation.Address;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @Transactional
@@ -29,7 +29,7 @@ public class ProfileService implements AccountApi {
   private final AuditApi audit;
 
   public ProfileService(
-      JdbcTemplate db,
+      @org.springframework.beans.factory.annotation.Qualifier("accountJdbc") JdbcTemplate db,
       SecretCipher cipher,
       ObjectMapper json,
       ProfileRepository repository,
@@ -46,26 +46,28 @@ public class ProfileService implements AccountApi {
   @Override
   public void pendingAddress(String subject, Address address) {
     db.update(
-        "insert into pending_address(subject,encrypted) values (?,?) on conflict do nothing",
+        "insert into account.pending_address(subject,encrypted) values (?,?) on conflict do"
+            + " nothing",
         subject,
         cipher.encrypt(json.writeValueAsString(address)));
   }
 
   @Scheduled(fixedDelay = 3600000)
   public void purgeExpired() {
-    db.update("delete from pending_address where created_at < now()-interval '24 hours'");
+    db.update("delete from account.pending_address where created_at < now()-interval '24 hours'");
   }
 
   private ProfileEntity firstProfile(String subject) {
     var profile = new ProfileEntity(subject);
     var pending =
         db.queryForList(
-            "delete from pending_address where subject=?"
+            "delete from account.pending_address where subject=?"
                 + " and created_at >= now()-interval '24 hours' returning encrypted",
             String.class,
             subject);
     if (!pending.isEmpty()) {
-      profile.shippingAddress = json.readValue(cipher.decrypt(pending.getFirst()), Address.class);
+      profile.addresses.put(
+          "SHIPPING", json.readValue(cipher.decrypt(pending.getFirst()), Address.class));
     }
     return profile;
   }
@@ -101,11 +103,11 @@ public class ProfileService implements AccountApi {
     if (request.phone() != null) p.phone = request.phone();
     if (request.shippingAddress() != null) {
       request.shippingAddress().validate(policy.postalPatterns());
-      p.shippingAddress = request.shippingAddress();
+      p.addresses.put("SHIPPING", request.shippingAddress());
     }
     if (request.billingAddress() != null) {
       request.billingAddress().validate(policy.postalPatterns());
-      p.billingAddress = request.billingAddress();
+      p.addresses.put("BILLING", request.billingAddress());
     }
     repository.flush();
     audit.record(actor.id(), "PROFILE_UPDATED", actor.id(), "SUCCESS");

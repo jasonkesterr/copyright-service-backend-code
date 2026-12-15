@@ -38,8 +38,12 @@ import tools.jackson.databind.*;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = {"server.address=127.0.0.1", "management.server.address=127.0.0.1",
-        "management.server.port=0", "copyright.identity.audience=copyright-service"})
+    properties = {
+      "server.address=127.0.0.1",
+      "management.server.address=127.0.0.1",
+      "management.server.port=0",
+      "copyright.identity.audience=copyright-service"
+    })
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics
@@ -70,17 +74,26 @@ class CopyrightServiceApplicationTests {
   }
 
   @Test
-  void contextLoads(
-      @org.springframework.beans.factory.annotation.Autowired
-          org.springframework.jdbc.core.JdbcTemplate jdbc) {
-    org.junit.jupiter.api.Assertions.assertTrue(
-        jdbc.queryForObject(
-                "select count(*) from flyway_schema_history where success", Integer.class)
-            >= 2);
+  void contextLoads() {
+    for (String m : com.copyrightsuk.copyright.shared.database.ModuleDatabases.MODULES)
+      assertTrue(
+          db.queryForObject(
+                  "select count(*) from " + m + ".flyway_schema_history where success",
+                  Integer.class)
+              >= 2);
   }
 
   @Autowired MockMvc mvc;
-  @Autowired JdbcTemplate db;
+  JdbcTemplate db;
+
+  @Autowired
+  void testAdmin(org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails connection) {
+    db =
+        new JdbcTemplate(
+            new org.springframework.jdbc.datasource.DriverManagerDataSource(
+                connection.getJdbcUrl(), connection.getUsername(), connection.getPassword()));
+  }
+
   @Autowired ObjectMapper json;
   @Autowired UploadApi uploads;
   @Autowired OrdersApi orders;
@@ -202,7 +215,8 @@ class CopyrightServiceApplicationTests {
               + " "
               + r.getContentAsString()
               + " "
-              + result.getResolvedException());
+              + result.getResolvedException(),
+          result.getResolvedException());
     assertNotNull(r.getHeader("X-Request-ID"));
     if (r.getContentAsByteArray().length == 0) return json.createObjectNode();
     return json.readTree(r.getContentAsByteArray());
@@ -284,6 +298,19 @@ class CopyrightServiceApplicationTests {
                 + (ship ? ",\"shippingAddress\":" + ADDRESS : "")
                 + "}",
             201);
+    assertTrue(
+        db.queryForObject(
+                "select count(*) from checkout.quote_line where quote_id=?",
+                Integer.class,
+                field(q, "quoteId"))
+            > 0);
+    assertEquals(
+        1,
+        db.queryForObject(
+            "select count(*) from orders.outbox_message where dedup_key=? and delivered_at is not"
+                + " null",
+            Integer.class,
+            "prepare-payment:" + field(created, "orderId")));
     assertEquals(q.get("totalPence"), created.get("totalPence"));
     return field(created, "orderId");
   }
@@ -297,6 +324,12 @@ class CopyrightServiceApplicationTests {
     when(payments.retrieve("pi_" + id)).thenReturn(paid);
     orders.reconcile(id);
     orders.settle(paid);
+    assertEquals(
+        1,
+        db.queryForObject(
+            "select count(*) from payment.payment_attempt where intent_id=? and operation='SETTLE'",
+            Integer.class,
+            paid.id()));
     for (var i : orders.processing(id))
       switch (i.type()) {
         case "NEW_REGISTRATION", "REGISTRATION_UPDATE" -> evidence.seal(id, i.id());
@@ -447,7 +480,8 @@ class CopyrightServiceApplicationTests {
     assertEquals(2, getOk("/transfers").get("items").size());
     call("POST", url + "/resend-invitation", null, 429);
     db.update(
-        "update ownership_transfer set last_invitation_at=now()-interval '10 minutes' where id=?",
+        "update transfer.ownership_transfer set"
+            + " revision=revision+1,last_invitation_at=now()-interval '10 minutes' where id=?",
         id);
     call("POST", url + "/resend-invitation", null, 202);
     check(
@@ -460,8 +494,8 @@ class CopyrightServiceApplicationTests {
         403);
     String encrypted =
         db.queryForObject(
-            "select payload->>'encrypted' from durable_job where dedup_key like ? order by"
-                + " created_at desc limit 1",
+            "select payload->>'encrypted' from operations.durable_job where dedup_key like ? order"
+                + " by created_at desc limit 1",
             String.class,
             "transfer-invite:" + id + ":%");
     String token = field(json.readTree(cipher.decrypt(encrypted)), "text").split("&token=")[1];
@@ -558,7 +592,7 @@ class CopyrightServiceApplicationTests {
     assertEquals("QUEUED", field(getOk(base + "/" + id), "status"));
     privacy.export(id);
     assertEquals("READY", field(getOk(base + "/" + id), "status"));
-    db.update("update privacy_request set expires_at=now() where id=?", id);
+    db.update("update privacy.privacy_request set expires_at=now() where id=?", id);
     call("GET", base + "/" + id, null, 410);
     call("POST", "/account/privacy/erasure-requests", "{\"reason\":\"close account\"}", 202);
     call("GET", "/admin/audit-events", null, 403);
@@ -570,7 +604,7 @@ class CopyrightServiceApplicationTests {
     var job = jobs.enqueue("PROFILE_EXPORT", "manual-" + id, Map.of("requestId", id));
     String retry = "/admin/jobs/" + job + "/retry";
     check(req("POST", retry, "ops", "OPERATIONS_ADMIN", "{\"reason\":\"recovered\"}"), 409);
-    db.update("update durable_job set status='FAILED' where id=?", job);
+    db.update("update operations.durable_job set status='FAILED' where id=?", job);
     check(req("POST", retry, "ops", "OPERATIONS_ADMIN", "{\"reason\":\"recovered\"}"), 202);
   }
 
@@ -585,22 +619,33 @@ class CopyrightServiceApplicationTests {
         body = "{\"courier\":\"Mail\",\"trackingNumber\":\"GB123\"}";
     call("PATCH", fulfill, body, 403);
     pay(oid);
-    var queue = mvc.perform(req("GET", "/admin/orders", "ops", "FULFILLMENT_OPS", null))
-        .andReturn().getResponse();
+    var queue =
+        mvc.perform(req("GET", "/admin/orders", "ops", "FULFILLMENT_OPS", null))
+            .andReturn()
+            .getResponse();
     assertEquals(200, queue.getStatus());
     var etag = json.readTree(queue.getHeader("X-Order-ETags")).get(oid).asText();
     assertFalse(queue.getContentAsString().contains("\"etag\""));
-    check(req("PATCH", fulfill, "ops", "FULFILLMENT_OPS", body)
-        .header("If-Match", "\"outdated\""), 409);
+    check(
+        req("PATCH", fulfill, "ops", "FULFILLMENT_OPS", body).header("If-Match", "\"outdated\""),
+        409);
     var response =
-        check(
-            req("PATCH", fulfill, "ops", "FULFILLMENT_OPS", body)
-                .header("If-Match", etag),
-            200);
+        check(req("PATCH", fulfill, "ops", "FULFILLMENT_OPS", body).header("If-Match", etag), 200);
     assertEquals("DISPATCHED", field(response, "status"));
-    assertEquals(1, db.queryForObject(
-        "select count(*) from durable_job where dedup_key=? and job_type='DISPATCH_NOTIFICATION'",
-        Integer.class, "order-dispatched:" + oid));
+    assertTrue(
+        db.queryForObject(
+                "select count(*) from fulfillment.shipment s join fulfillment.shipment_item i on"
+                    + " i.shipment_id=s.id where s.order_id=?",
+                Integer.class,
+                oid)
+            > 0);
+    assertEquals(
+        1,
+        db.queryForObject(
+            "select count(*) from operations.durable_job where dedup_key=? and"
+                + " job_type='DISPATCH_NOTIFICATION'",
+            Integer.class,
+            "order-dispatched:" + oid));
     check(
         req(
             "POST",
@@ -687,11 +732,13 @@ class CopyrightServiceApplicationTests {
     assertEquals(
         1,
         db.queryForObject(
-            "select count(*) from payment_webhook_inbox where event_id=?", Integer.class, event));
+            "select count(*) from payment.payment_webhook_inbox where event_id=?",
+            Integer.class,
+            event));
     assertEquals(
         1,
         db.queryForObject(
-            "select count(*) from durable_job where dedup_key=?",
+            "select count(*) from operations.durable_job where dedup_key=?",
             Integer.class,
             "webhook:" + event));
   }
@@ -789,9 +836,10 @@ class CopyrightServiceApplicationTests {
     call("GET", "/transfers?status=INVALID", null, 400);
     call("GET", "/public/verify/" + "a".repeat(101), null, 404);
     call("POST", "/registrations", DRAFT.replace("\"GB\"", "\"ZZ\""), 422);
+    String currentTag = field(getOk(base), "etag");
     check(
         req("PATCH", base, owner, "USER", DRAFT.replace("Original", " "))
-            .header("If-Match", "\"0\""),
+            .header("If-Match", currentTag),
         422);
     check(
         req(
@@ -803,7 +851,7 @@ class CopyrightServiceApplicationTests {
                     .replace("Original", "Complete")
                     .replace("LITERARY", "OTHER")
                     .replace("\"category\"", "\"description\":\"Text\",\"category\""))
-            .header("If-Match", "\"0\""),
+            .header("If-Match", currentTag),
         200);
     call(
         "POST",
@@ -888,7 +936,7 @@ class CopyrightServiceApplicationTests {
         url + "/complete",
         "{\"etags\":[{\"partNumber\":1,\"etag\":\"x\"},{\"partNumber\":2,\"etag\":\"x\"}]}",
         422);
-    db.update("update upload_session set expires_at=now() where id=?", uid);
+    db.update("update upload.upload_session set expires_at=now() where id=?", uid);
     call("GET", url, null, 410);
     call("POST", url + "/parts/refresh", "{\"partNumbers\":[1]}", 410);
     uploads.reconcileExpired();
@@ -950,15 +998,18 @@ class CopyrightServiceApplicationTests {
     var email = owner + "@example.test";
     var signIn = Map.of("email", email, "password", UUID.randomUUID().toString());
     var profile = "/api/v1/account/profile";
-    var initial = new IdentityProvider.Tokens(
-        realm.token(owner, "USER"), UUID.randomUUID().toString(), null, 600);
-    var rotated = new IdentityProvider.Tokens(
-        realm.token(owner, "USER"), UUID.randomUUID().toString(), null, 600);
-    when(identity.register(any())).thenReturn(
-        new com.copyrightsuk.copyright.account.api.dto.response.AccountResponses.Registered(
-            owner, "PENDING_VERIFICATION"));
-    when(identity.login(any())).thenReturn(
-        new IdentityProvider.IdentityResult("AUTHENTICATED", null, null, initial));
+    var initial =
+        new IdentityProvider.Tokens(
+            realm.token(owner, "USER"), UUID.randomUUID().toString(), null, 600);
+    var rotated =
+        new IdentityProvider.Tokens(
+            realm.token(owner, "USER"), UUID.randomUUID().toString(), null, 600);
+    when(identity.register(any()))
+        .thenReturn(
+            new com.copyrightsuk.copyright.account.api.dto.response.AccountResponses.Registered(
+                owner, "PENDING_VERIFICATION"));
+    when(identity.login(any()))
+        .thenReturn(new IdentityProvider.IdentityResult("AUTHENTICATED", null, null, initial));
     when(identity.refresh(initial.refreshToken())).thenReturn(rotated);
 
     try (var client = new BrowserClient(port("local.server.port"))) {
@@ -967,8 +1018,13 @@ class CopyrightServiceApplicationTests {
       body.put("name", "Local Author");
       body.set("address", json.readTree(ADDRESS));
       client.post("/auth/register", body.toString(), UUID.randomUUID().toString(), false, 201);
-      var login = client.post("/auth/login", json.writeValueAsString(signIn),
-          UUID.randomUUID().toString(), false, 200);
+      var login =
+          client.post(
+              "/auth/login",
+              json.writeValueAsString(signIn),
+              UUID.randomUUID().toString(),
+              false,
+              200);
       assertEquals("AUTHENTICATED", json.readTree(login).path("status").asString());
       var originalSession = client.cookie("SESSION");
       var account = json.readTree(client.get(profile, null, 200));
@@ -1016,8 +1072,10 @@ class CopyrightServiceApplicationTests {
 
   @Test
   void mvcRoutesMatchOpenApiAndProtectedOperationsRejectAnonymousClients(
-      @Autowired @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
-      org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping handlers)
+      @Autowired
+          @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+          org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+              handlers)
       throws Exception {
     var actual = new TreeSet<String>();
     for (var info : handlers.getHandlerMethods().keySet()) {
@@ -1039,7 +1097,8 @@ class CopyrightServiceApplicationTests {
           var security = operation.getValue().path("security");
           if (security.isEmpty() || security.path(0).has("StripeSignature")) continue;
           var response = client.denied(method, path.replaceAll("[{][^}]+[}]", owner));
-          assertEquals("UNAUTHENTICATED", json.readTree(response).path("error").path("code").asString());
+          assertEquals(
+              "UNAUTHENTICATED", json.readTree(response).path("error").path("code").asString());
         }
       }
     }

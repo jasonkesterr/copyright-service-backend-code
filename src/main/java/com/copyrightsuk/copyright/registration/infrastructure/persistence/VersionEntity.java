@@ -5,11 +5,10 @@ import com.copyrightsuk.copyright.shared.utility.VersionedEntity;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(
+    schema = "registration",
     name = "registration_version",
     uniqueConstraints = @UniqueConstraint(columnNames = {"registration_id", "version_number"}))
 public class VersionEntity extends VersionedEntity {
@@ -22,6 +21,11 @@ public class VersionEntity extends VersionedEntity {
   public String manifestSha512;
   public String timestampTokenRef;
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "version_file",
+      joinColumns = @JoinColumn(name = "version_id"))
+  @OrderColumn(name = "position")
   public List<FileReference> files = new ArrayList<>();
 }

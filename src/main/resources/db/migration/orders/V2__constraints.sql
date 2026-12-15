@@ -1,0 +1,12 @@
+alter table orders.customer_order add check (revision >= 0);
+alter table orders.order_item add foreign key (order_id) references orders.customer_order;
+alter table orders.order_item add check (revision >= 0);
+alter table orders.order_item add check ((item_type='NEW_REGISTRATION')=(term_years is not null));
+alter table orders.order_item add check ((item_type='RENEWAL')=(extension_years is not null));
+alter table orders.order_item add check ((item_type='STANDARD_TRANSFER')=(transfer_id is not null));
+alter table orders.order_item add check (item_type::text not in ('NEW_REGISTRATION','REGISTRATION_UPDATE') or version_id is not null);
+alter table orders.order_item add check (quantity=1 or item_type::text in ('PAPER_CERTIFICATE','NOTICE_LABELS_SHEET','DUPLICATE_WORK_CD','DUPLICATE_WORK_USB'));
+alter table orders.order_item add check(item_type::text in ('NEW_REGISTRATION','REGISTRATION_UPDATE','RENEWAL','PAPER_CERTIFICATE','NOTICE_LABELS_SHEET','DUPLICATE_WORK_DIGITAL','DUPLICATE_WORK_CD','DUPLICATE_WORK_USB','STANDARD_TRANSFER'));
+alter table orders.customer_order add check(status::text in ('PENDING_PAYMENT','PAID_PENDING_PROCESSING','PAID_PENDING_FULFILLMENT','PARTIALLY_FULFILLED','DISPATCHED','COMPLETED','FAILED','CANCELLED','REFUND_PENDING','REFUNDED'));
+alter table orders.order_item add check(status::text in ('PENDING_PAYMENT','PROCESSING','COMPLETED','PENDING_FULFILLMENT','CANCELLED','DISPATCHED','REFUNDED'));
+alter table orders.order_item_file add foreign key(item_id) references orders.order_item;

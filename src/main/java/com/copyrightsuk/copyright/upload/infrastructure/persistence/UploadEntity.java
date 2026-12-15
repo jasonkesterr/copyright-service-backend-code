@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "upload_session")
+@Table(schema = "upload", name = "upload_session")
 public class UploadEntity extends VersionedEntity {
   public String ownerId;
   public String targetType;

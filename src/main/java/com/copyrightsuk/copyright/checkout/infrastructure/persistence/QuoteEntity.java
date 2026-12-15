@@ -8,11 +8,33 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "checkout_quote")
+@org.hibernate.annotations.Immutable
+@Table(schema = "checkout", name = "checkout_quote")
 public class QuoteEntity extends VersionedEntity {
   public String ownerId;
   public Instant expiresAt;
 
   @JdbcTypeCode(SqlTypes.JSON)
   public PricedCart snapshot;
+
+  @ElementCollection
+  @org.hibernate.annotations.OptimisticLock(excluded = true)
+  @CollectionTable(
+      schema = "checkout",
+      name = "quote_line",
+      joinColumns = @JoinColumn(name = "quote_id"))
+  @OrderColumn(name = "position")
+  public java.util.List<Line> lines = new java.util.ArrayList<>();
+
+  @Embeddable
+  public record Line(
+      String itemType,
+      String registrationId,
+      String versionId,
+      String transferId,
+      int quantity,
+      Integer termYears,
+      Integer extensionYears,
+      long unitPricePence,
+      long taxPence) {}
 }

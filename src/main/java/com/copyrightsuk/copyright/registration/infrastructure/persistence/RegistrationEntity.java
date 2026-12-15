@@ -7,11 +7,9 @@ import com.copyrightsuk.copyright.shared.validation.Author;
 import jakarta.persistence.*;
 import java.time.*;
 import java.util.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "registration")
+@Table(schema = "registration", name = "registration")
 public class RegistrationEntity extends VersionedEntity {
   @Column(nullable = false)
   public String ownerId;
@@ -27,7 +25,12 @@ public class RegistrationEntity extends VersionedEntity {
   public String description;
   public LocalDate creationDate;
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "work_author",
+      joinColumns = @JoinColumn(name = "registration_id"))
+  @OrderColumn(name = "position")
   public List<Author> authors = new ArrayList<>();
 
   public String status = "DRAFT";
@@ -38,15 +41,38 @@ public class RegistrationEntity extends VersionedEntity {
   public String transferId;
   public String priorStatus;
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "certificate_summary",
+      joinColumns = @JoinColumn(name = "registration_id"))
+  @OrderColumn(name = "position")
   public List<Certificate> certificates = new ArrayList<>();
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "ownership_history",
+      joinColumns = @JoinColumn(name = "registration_id"))
+  @OrderColumn(name = "position")
+  @AttributeOverride(name = "registrationId", column = @Column(name = "registration_id_copy"))
   public List<Transfer> transferHistory = new ArrayList<>();
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "former_owner",
+      joinColumns = @JoinColumn(name = "registration_id"))
+  @OrderColumn(name = "position")
+  @Column(name = "subject")
   public List<String> formerOwners = new ArrayList<>();
 
-  @JdbcTypeCode(SqlTypes.JSON)
+  @ElementCollection
+  @CollectionTable(
+      schema = "registration",
+      name = "renewal",
+      joinColumns = @JoinColumn(name = "registration_id"))
+  @OrderColumn(name = "position")
+  @Column(name = "order_item_id")
   public List<String> appliedRenewals = new ArrayList<>();
 }

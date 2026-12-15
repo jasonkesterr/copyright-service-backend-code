@@ -18,6 +18,7 @@ import com.copyrightsuk.copyright.transfer.TransferApi;
 import com.copyrightsuk.copyright.upload.UploadApi;
 import java.time.*;
 import java.util.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +36,7 @@ public class OrderService implements OrdersApi {
   private final AuditApi audit;
   private final DurableJobs jobs;
   private final Clock clock;
+  private final ApplicationEventPublisher events;
 
   public OrderService(
       OrderRepository repository,
@@ -47,7 +49,9 @@ public class OrderService implements OrdersApi {
       BusinessPolicy policy,
       AuditApi audit,
       DurableJobs jobs,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.repository = repository;
     this.items = items;
     this.checkout = checkout;
@@ -185,6 +189,14 @@ public class OrderService implements OrdersApi {
             ? gateway.create(o.id(), o.ownerId, o.totalPence)
             : gateway.retrieve(o.paymentIntentId);
     verify(o, intent);
+    events.publishEvent(
+        new OrderEvents.Intent(
+            intent.id(),
+            o.id(),
+            o.totalPence,
+            intent.status(),
+            o.paymentIntentId == null ? "CREATE" : "RETRIEVE",
+            null));
     o.paymentIntentId = intent.id();
     return intent;
   }
@@ -229,6 +241,10 @@ public class OrderService implements OrdersApi {
       if (intent.status().equals("succeeded") || intent.status().equals("processing"))
         throw ApiException.conflict("Payment has settled or is processing");
       var cancelled = gateway.cancel(o.paymentIntentId, "cancel:" + id);
+      verify(o, cancelled);
+      events.publishEvent(
+          new OrderEvents.Intent(
+              cancelled.id(), id, o.totalPence, cancelled.status(), "CANCEL", null));
       if (!cancelled.status().equals("canceled"))
         throw ApiException.conflict("Payment could not be cancelled");
     }
@@ -268,6 +284,9 @@ public class OrderService implements OrdersApi {
       throw ApiException.conflict("Settlement conflicts with order state");
     o.paymentIntentId = intent.id();
     o.settledAt = clock.instant();
+    events.publishEvent(
+        new OrderEvents.Intent(
+            intent.id(), o.id(), o.totalPence, intent.status(), "SETTLE", o.settledAt));
     o.paymentStatus = "PAID";
     o.status = "PAID_PENDING_PROCESSING";
     for (var i : items.findByOrderIdOrderByCreatedAtAsc(o.id())) {
@@ -398,6 +417,15 @@ public class OrderService implements OrdersApi {
     o.trackingNumber = r.trackingNumber();
     o.dispatchedAt = r.dispatchedAt() == null ? clock.instant() : r.dispatchedAt();
     o.verificationRef = r.verificationRef();
+    events.publishEvent(
+        new OrderEvents.Dispatch(
+            id,
+            o.courier,
+            o.trackingNumber,
+            o.dispatchedAt,
+            o.verificationRef,
+            actor.id(),
+            physical.stream().map(OrderItemEntity::id).toList()));
     aggregate(o);
     jobs.enqueue(
         "DISPATCH_NOTIFICATION",
@@ -438,10 +466,10 @@ public class OrderService implements OrdersApi {
     if (item.status.equals("REFUNDED")) return;
     if (o.settledAt == null || o.paymentIntentId == null)
       throw ApiException.conflict("No settled payment to refund");
-    gateway.refund(
-        o.paymentIntentId,
-        Math.addExact(item.unitPricePence * item.quantity, item.taxPence),
-        "refund-transfer:" + transfer);
+    long amount =
+        Math.addExact(Math.multiplyExact(item.unitPricePence, item.quantity), item.taxPence);
+    var refund = gateway.refund(o.paymentIntentId, amount, "refund-transfer:" + transfer);
+    events.publishEvent(new OrderEvents.Refund(refund, o.paymentIntentId, amount));
     item.status = "REFUNDED";
     o.status =
         lines.stream().allMatch(i -> i.status.equals("REFUNDED")) ? "REFUNDED" : "REFUND_PENDING";

@@ -28,9 +28,23 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<grpc.version>1.84.1</grpc.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 	</properties>
 	<dependencies>
+        <dependency>
+            <groupId>org.jboss.narayana.jta</groupId><artifactId>narayana-jta</artifactId><version>7.3.4.Final</version>
+            <exclusions>
+                <exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion>
+            </exclusions>
+        </dependency>
+        <dependency><groupId>io.agroal</groupId><artifactId>agroal-pool</artifactId><version>3.3</version></dependency>
+        <dependency><groupId>io.agroal</groupId><artifactId>agroal-narayana</artifactId><version>3.3</version></dependency>
+        <dependency><groupId>org.jboss</groupId><artifactId>jboss-transaction-spi</artifactId><version>8.0.0.Final</version></dependency>
+        <dependency><groupId>jakarta.resource</groupId><artifactId>jakarta.resource-api</artifactId><version>2.1.0</version></dependency>
+        <dependency><groupId>io.grpc</groupId><artifactId>grpc-netty</artifactId><version>${grpc.version}</version></dependency>
+        <dependency><groupId>io.grpc</groupId><artifactId>grpc-protobuf</artifactId><version>${grpc.version}</version></dependency>
+        <dependency><groupId>io.grpc</groupId><artifactId>grpc-stub</artifactId><version>${grpc.version}</version></dependency>
 
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-aspectj</artifactId></dependency>
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-mail</artifactId></dependency>
@@ -97,7 +111,6 @@
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
-			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.modulith</groupId>
@@ -181,7 +194,11 @@
 		<plugins>
   <plugin>
     <artifactId>maven-surefire-plugin</artifactId>
-    <configuration><systemPropertyVariables><spring.profiles.active>test</spring.profiles.active></systemPropertyVariables></configuration>
+    <configuration>
+      <!-- A Narayana node and its object store are process scoped. -->
+      <forkCount>1</forkCount>
+      <reuseForks>false</reuseForks>
+      <systemPropertyVariables><spring.profiles.active>test</spring.profiles.active></systemPropertyVariables></configuration>
   </plugin>
   <plugin>
     <artifactId>maven-antrun-plugin</artifactId><version>3.2.0</version>

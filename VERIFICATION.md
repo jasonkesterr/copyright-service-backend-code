@@ -1,5 +1,39 @@
 # Backend verification
 
+## Modular database branch • 15 December 2026
+
+The sequential clean verification completed at 15:12 IST. Java 25, Maven Wrapper, Spring Boot 4.2.0 and PostgreSQL 17 Testcontainers ran locally. The build used a 20% single-core quota and 1600 MiB memory scope for Maven and its test forks. Docker ran outside that scope. All 47 Surefire tests passed with zero failures, errors or skips. There were no additional Failsafe classes. The application and provider JARs both passed ZIP integrity checks.
+
+| Check | Recorded result |
+| --- | --- |
+| JaCoCo line gate | 3,343 of 3,658 lines, 91.39% |
+| JaCoCo branch gate | 1,144 of 1,408 branches, 81.25% |
+| Spring Modulith | Module dependency and visibility verification passed |
+| DatabaseModelTest | 14 isolated histories, 58 versioned migrations, one shared database, 14 separate databases, five standalone exports, access restrictions, constraints, transaction rollback, backup and restore |
+| CopyrightServiceApplicationTests | All 16 passed with the new module data sources, JPA validation, encrypted replay, registration, quote, order, payment, transfer and dispatch flows |
+| XaBridgeTest | A coordinator and a separate JVM participant committed and rolled back marker writes over mTLS |
+| AuditNodeTest | The application audit process committed two events, rolled back two others and returned the correct filtered and paginated result |
+| API contracts | All 61 catalogue entries and 26 schema rows checked. Both source documents matched the workspace originals byte for byte. |
+| ERD and dictionary | All 629 columns and 23 foreign keys mapped. Each diagram cell reference and the 16 diagram pages were checked. |
+| Application JAR SHA-256 | `897e60b2ad6e98ed83f4fe961ce211c3b5aecd285329b59b458a2d656837c392` |
+| Keycloak provider JAR SHA-256 | `9a16556dda44575025650cabd515ab3450f879d52908282a89851977f44919fc` |
+
+```bash
+source scripts/use-java25.sh
+./mvnw -B -ntp -DforkCount=1 -DreuseForks=false -Djunit.jupiter.execution.parallel.enabled=false -Dmaven.artifact.threads=1 -o clean verify
+python3 -B scripts/check-contracts.py
+python3 -B scripts/database-sql.py --check
+python3 -B scripts/database-docs.py --check
+```
+
+Remove `-o` to obtain dependencies on the first build. The test databases were disposable. The remote audit test used a real child JVM and coordinator adapter. Only audit has a separately runnable service mode. No process crash during the prepared phase, production network partition, legacy conversion, independent cluster disaster recovery, live provider acceptance or production deployment was performed. The Keycloak SPI and child JVM code are outside the parent JaCoCo execution data.
+
+---
+
+## Earlier baseline • commit 946e838
+
+The following historical results and hashes describe the preceding public-schema build.
+
 The clean build finished on 15 December 2026 at 01:02 IST. Maven built the application and classified Keycloak provider, and passed the test, module and coverage checks. No frontend change, publication or production integration was performed.
 
 ## Reproduce the checks

@@ -1,16 +1,16 @@
 package com.copyrightsuk.copyright.audit.api.controller;
 
-import com.copyrightsuk.copyright.audit.infrastructure.repository.AuditRepository;
+import com.copyrightsuk.copyright.audit.application.service.AuditReader;
 import com.copyrightsuk.copyright.shared.utility.PageResponse;
 import java.time.Instant;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class AuditController {
-  private final AuditRepository repository;
+  private final AuditReader reader;
 
-  public AuditController(AuditRepository repository) {
-    this.repository = repository;
+  public AuditController(AuditReader reader) {
+    this.reader = reader;
   }
 
   public record Event(
@@ -32,20 +32,7 @@ public class AuditController {
     if (from != null && to != null && from.isAfter(to))
       throw new com.copyrightsuk.copyright.shared.exception.ApiException(
           400, "INVALID_RANGE", "from must precede to");
-    return PageResponse.from(
-        repository.findAll(
-            (root, q, cb) -> {
-              var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
-              if (resourceId != null) predicates.add(cb.equal(root.get("resourceId"), resourceId));
-              if (from != null)
-                predicates.add(cb.greaterThanOrEqualTo(root.get("occurredAt"), from));
-              if (to != null) predicates.add(cb.lessThanOrEqualTo(root.get("occurredAt"), to));
-              return cb.and(predicates.toArray(jakarta.persistence.criteria.Predicate[]::new));
-            },
-            PageResponse.pageable(
-                page, pageSize, "occurredAt,desc", java.util.Set.of("occurredAt"))),
-        a ->
-            new Event(
-                a.id, a.actorId, a.action, a.resourceId, a.occurredAt, a.requestId, a.outcome));
+    PageResponse.pageable(page, pageSize, "occurredAt,desc", java.util.Set.of("occurredAt"));
+    return reader.list(resourceId, from, to, page, pageSize);
   }
 }

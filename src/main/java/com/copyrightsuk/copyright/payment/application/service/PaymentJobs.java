@@ -27,7 +27,10 @@ public class PaymentJobs {
   }
 
   @Bean
-  JobHandler webhookPayment(OrdersApi orders, PaymentGateway gateway, JdbcTemplate jdbc) {
+  JobHandler webhookPayment(
+      OrdersApi orders,
+      PaymentGateway gateway,
+      @org.springframework.beans.factory.annotation.Qualifier("paymentJdbc") JdbcTemplate jdbc) {
     return new Handler(
         "PAYMENT_WEBHOOK",
         p -> {
@@ -36,8 +39,8 @@ public class PaymentJobs {
             throw ApiException.conflict("Webhook payment ownership mismatch");
           orders.settle(intent);
           jdbc.update(
-              "update payment_webhook_inbox set status='PROCESSED',processed_at=current_timestamp"
-                  + " where event_id=?",
+              "update payment.payment_webhook_inbox set"
+                  + " status='PROCESSED',processed_at=current_timestamp where event_id=?",
               p.path("eventId").asText());
         });
   }

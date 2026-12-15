@@ -37,7 +37,7 @@ public class AbuseProtection implements WebMvcConfigurer {
                 var hits =
                     db.queryForObject(
                         """
-                        insert into rate_limit(bucket,started_at,hits) values (?,now(),1)
+                        insert into gateway.rate_limit(bucket,started_at,hits) values (?,now(),1)
                         on conflict(bucket) do update set
                           hits=case when rate_limit.started_at<=now()-interval '60 seconds' then 1 else rate_limit.hits+1 end,
                           started_at=case when rate_limit.started_at<=now()-interval '60 seconds' then now() else rate_limit.started_at end
@@ -63,7 +63,6 @@ public class AbuseProtection implements WebMvcConfigurer {
 
   @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 3600000)
   public void purge() {
-    db.update("delete from rate_limit where started_at<now()-interval '1 day'");
-    db.update("delete from request_idempotency where created_at<now()-interval '24 hours'");
+    db.update("delete from gateway.rate_limit where started_at<now()-interval '1 day'");
   }
 }

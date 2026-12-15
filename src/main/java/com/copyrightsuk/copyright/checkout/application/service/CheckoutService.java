@@ -56,6 +56,10 @@ public class CheckoutService implements CheckoutApi {
           || i.quantity() > 100
           || (!i.itemType().physical() && i.quantity() != 1))
         throw ApiException.invalid("Invalid product quantity");
+      if (i.termYears() != null && i.itemType() != ItemType.NEW_REGISTRATION
+          || i.extensionYears() != null && i.itemType() != ItemType.RENEWAL
+          || i.transferId() != null && i.itemType() != ItemType.STANDARD_TRANSFER)
+        throw ApiException.invalid("Item contains options for a different product");
       if (!unique.add(i.itemType() + ":" + i.registrationId() + ":" + i.versionId()))
         throw ApiException.invalid("Combine duplicate basket lines");
       var r = registrations.snapshot(owner, i.registrationId());
@@ -166,6 +170,20 @@ public class CheckoutService implements CheckoutApi {
     q.ownerId = owner;
     q.expiresAt = clock.instant().plus(policy.quoteValidity());
     q.snapshot = cart;
+    for (var priced : cart.lines()) {
+      var item = priced.item();
+      q.lines.add(
+          new QuoteEntity.Line(
+              item.itemType().name(),
+              item.registrationId(),
+              item.versionId(),
+              item.transferId(),
+              item.quantity(),
+              item.termYears(),
+              item.extensionYears(),
+              priced.unitPricePence(),
+              priced.taxPence()));
+    }
     quotes.save(q);
     return new Quote(
         cart.subtotalPence(),

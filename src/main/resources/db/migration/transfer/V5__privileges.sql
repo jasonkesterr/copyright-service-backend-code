@@ -1,0 +1,10 @@
+grant usage on schema transfer to ukcs_transfer_app, ukcs_transfer_reader;
+grant select, insert, update on transfer.ownership_transfer to ukcs_transfer_app;
+grant select on transfer.ownership_transfer to ukcs_transfer_reader;
+grant select, insert, update, delete on transfer.request_idempotency to ukcs_transfer_app;
+grant select, insert, update, delete on transfer.outbox_message to ukcs_transfer_app;
+grant select, insert on transfer.inbox_message to ukcs_transfer_app;
+grant select on transfer.inbox_message to ukcs_transfer_reader;
+grant select, insert on transfer.transfer_transition to ukcs_transfer_app;
+grant select on transfer.transfer_transition to ukcs_transfer_reader;
+revoke execute on all functions in schema transfer from public;

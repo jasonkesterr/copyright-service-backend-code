@@ -1,12 +1,12 @@
 package com.copyrightsuk.copyright.shared.utility;
 
+import com.copyrightsuk.copyright.shared.database.ModuleDatabases;
 import com.copyrightsuk.copyright.shared.exception.ApiException;
 import com.copyrightsuk.copyright.shared.security.Actor;
 import java.util.*;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -18,17 +18,17 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class IdempotencyAspect {
   private final com.copyrightsuk.copyright.shared.security.SecretCipher cipher;
-  private final JdbcTemplate jdbc;
+  private final ModuleDatabases databases;
   private final TransactionTemplate tx;
   private final ObjectMapper json;
 
   public IdempotencyAspect(
-      JdbcTemplate jdbc,
+      ModuleDatabases databases,
       PlatformTransactionManager tm,
       ObjectMapper json,
       com.copyrightsuk.copyright.shared.security.SecretCipher cipher) {
     this.cipher = cipher;
-    this.jdbc = jdbc;
+    this.databases = databases;
     this.tx = new TransactionTemplate(tm);
     this.json = json;
   }
@@ -37,6 +37,9 @@ public class IdempotencyAspect {
   public Object execute(ProceedingJoinPoint call) {
     var request =
         ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+    String module = call.getSignature().getDeclaringType().getPackageName().split("\\.")[3];
+    var jdbc = databases.jdbc(module);
+    String table = module + ".request_idempotency";
     String key = CommandKey.require(request.getHeader("Idempotency-Key"));
     String owner = Actor.current().id();
     String route = request.getMethod() + " " + request.getRequestURI();
@@ -57,7 +60,9 @@ public class IdempotencyAspect {
     return tx.execute(
         status -> {
           jdbc.update(
-              "insert into request_idempotency(actor_id,operation,idempotency_key,request_hash)"
+              "insert into "
+                  + table
+                  + "(actor_id,operation,idempotency_key,request_hash)"
                   + " values (?,?,?,?) on conflict do nothing",
               owner,
               route,
@@ -66,7 +71,9 @@ public class IdempotencyAspect {
           var row =
               jdbc.queryForMap(
                   "select request_hash,response_status,response_body,response_etag from"
-                      + " request_idempotency where actor_id=? and operation=? and"
+                      + " "
+                      + table
+                      + " where actor_id=? and operation=? and"
                       + " idempotency_key=? for update",
                   owner,
                   route,
@@ -93,7 +100,9 @@ public class IdempotencyAspect {
                     ? null
                     : cipher.encrypt(json.writeValueAsString(response.getBody()));
             jdbc.update(
-                "update request_idempotency set response_status=?,response_body=?,response_etag=?"
+                "update "
+                    + table
+                    + " set response_status=?,response_body=?,response_etag=?"
                     + " where actor_id=? and operation=? and idempotency_key=?",
                 response.getStatusCode().value(),
                 serialized,

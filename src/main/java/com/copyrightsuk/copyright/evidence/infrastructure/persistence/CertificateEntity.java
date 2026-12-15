@@ -5,7 +5,8 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "evidence_certificate")
+@org.hibernate.annotations.DynamicUpdate
+@Table(schema = "evidence", name = "evidence_certificate")
 public class CertificateEntity extends VersionedEntity {
   public String scopeKey;
   public String registrationId;
