@@ -1,0 +1,12 @@
+spring:
+  config.import: 'file:${COPYRIGHT_POLICY_FILE}'
+copyright:
+  storage.kms-key: ${S3_KMS_KEY}
+  stripe.live: true
+  signing:
+    kms-key: ${SIGNING_KMS_KEY}
+    certificate-pem: ${SIGNING_CERT_PEM}
+    trust-pem: ${SIGNING_TRUST_PEM}
+    crl-pem: ${SIGNING_CRL_PEM}
+  tsa.crl-pem: ${TSA_CRL_PEM}
+  security.requests-per-minute: ${SENSITIVE_REQUESTS_PER_MINUTE}

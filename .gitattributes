@@ -1,0 +1,5 @@
+/mvnw text eol=lf
+*.cmd text eol=crlf
+
+# Preserve the API exports byte for byte across platforms.
+/docs/contracts/* -text

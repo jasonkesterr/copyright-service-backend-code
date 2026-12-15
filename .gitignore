@@ -1,0 +1,21 @@
+/target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+*.iml
+/local-data/
+/secrets/
+
+# Local distribution copies, caches and credentials
+/copyright-service-source/
+/copyright-service-source.zip
+__pycache__/
+*.py[cod]
+*.p12
+*.pfx
+*.jks
+*.key
+*.pem

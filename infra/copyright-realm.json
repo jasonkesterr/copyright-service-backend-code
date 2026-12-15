@@ -1,0 +1,80 @@
+{
+  "realm": "copyright",
+  "enabled": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "verifyEmail": true,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "smtpServer": {
+    "from": "service@example.test",
+    "host": "mail",
+    "port": "1025",
+    "auth": "false",
+    "starttls": "false",
+    "ssl": "false"
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "USER"
+      },
+      {
+        "name": "FULFILLMENT_OPS"
+      },
+      {
+        "name": "COMPLIANCE_ADMIN"
+      },
+      {
+        "name": "PAYMENT_ADMIN"
+      },
+      {
+        "name": "OPERATIONS_ADMIN"
+      },
+      {
+        "name": "AUDIT_ADMIN"
+      },
+      {
+        "name": "MONITORING"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "copyright-service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "secret": "${OIDC_CLIENT_SECRET}",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://127.0.0.1:8080/api/v1/auth/oidc/callback"
+      ],
+      "attributes": {
+        "copyright.compat": "true",
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles",
+        "basic",
+        "acr"
+      ],
+      "protocolMappers": [
+        {
+          "name": "service-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "copyright-service",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

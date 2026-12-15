@@ -1,0 +1,39 @@
+# Override for the dedicated ukcs-payment-test Compose project only.
+# All simulated payments, evidence and database rows disappear on stop.
+services:
+  postgres:
+    cpus: 0.1
+    ports: !override ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_DB: ukcs_payment_test
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs:
+          size: 268435456
+  mail:
+    cpus: 0.1
+  keycloak:
+    cpus: 0.1
+    environment:
+      JAVA_OPTS_APPEND: "-XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -Xmx640m"
+  storage:
+    cpus: 0.1
+    volumes: !override
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          size: 134217728
+          mode: 01777
+  buckets:
+    cpus: 0.1
+  antivirus:
+    cpus: 0.1
+    environment:
+      CLAMAV_NO_FRESHCLAMD: "true"
+  tsa:
+    cpus: 0.1
+volumes:
+  virusdb:
+    external: true
+    name: copyright-service_virusdb

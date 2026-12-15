@@ -1,0 +1,50 @@
+server:
+  address: 127.0.0.1
+  servlet.session.cookie.secure: false
+springdoc:
+  api-docs.enabled: true
+  swagger-ui.enabled: true
+copyright:
+  identity:
+    issuer: http://127.0.0.1:8081/realms/copyright
+    callback-uri: http://127.0.0.1:8080/api/v1/auth/oidc/callback
+  mail.from: service@example.test
+  transfer.invitation-url: http://127.0.0.1:8080/transfer
+  storage:
+    endpoint: http://127.0.0.1:9000
+    staging-bucket: copyright-staging
+    vault-bucket: copyright-vault
+  policy:
+    prices:
+      "[NEW_REGISTRATION_5]": 5000
+      "[NEW_REGISTRATION_10]": 9000
+      "[REGISTRATION_UPDATE]": 2500
+      "[RENEWAL_5]": 4000
+      "[RENEWAL_10]": 7500
+      "[PAPER_CERTIFICATE]": 1000
+      "[NOTICE_LABELS_SHEET]": 500
+      "[DUPLICATE_WORK_DIGITAL]": 1200
+      "[DUPLICATE_WORK_CD]": 1500
+      "[DUPLICATE_WORK_USB]": 2500
+      "[STANDARD_TRANSFER]": 3000
+      "[INHERITANCE_TRANSFER]": 0
+    tax-basis-points: 2000
+    delivery: {"[GB]": 350}
+    postal-patterns:
+      "[GB]": '(?i)^[A-Z]{1,2}[0-9][0-9A-Z]? ?[0-9][A-Z]{2}$'
+    declaration-version: local-v1
+    max-primary-claimants: 2
+    retention-years: 10
+    max-downloads: 2
+    download-validity: 7d
+    quote-validity: 15m
+    invitation-validity: 24h
+    claim-validity: 5m
+    upload-validity: 24h
+    max-file-bytes: 104857600
+    max-account-staging-bytes: 524288000
+    part-size-bytes: 8388608
+    allowed-mime-types: [text/plain, application/pdf, image/png, image/jpeg, application/zip, audio/mpeg, video/mp4]
+    refund-policy: REJECT_PAID_CANCELLATION
+    reference-prefix: TEST
+    certificate-supersession-policy: RETAIN_VERSION_VALIDITY

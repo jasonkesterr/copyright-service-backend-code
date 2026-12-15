@@ -1,0 +1,2092 @@
+{
+  "info": {
+    "name": "Copyrights UK REST API Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "managementUrl",
+      "value": "http://127.0.0.1:9081"
+    }
+  ],
+  "item": [
+    {
+      "name": "API-001 Account POST /api/v1/auth/register",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/register",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Delegate registration to IdP; create profile only for verified identity; send verification.\n\nPublic",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Alex Example\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-002 Account POST /api/v1/auth/login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Legacy compatibility adapter only if required; prefer hosted OIDC login; rate-limit and mask account existence.\n\nPublic",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-003 Account POST /api/v1/auth/password-reset/request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/password-reset/request",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "IdP reset email; same result for unknown address.\n\nPublic",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-004 Account POST /api/v1/auth/password-reset/confirm",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/password-reset/confirm",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "IdP validates single-use token; revoke sessions as policy requires.\n\nPublic + reset token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{token}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-005 Account GET /api/v1/account/profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/account/profile",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Fetch identity-linked profile and default shipping/billing addresses.\n\nUSER self",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-006 Account PATCH /api/v1/account/profile",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/account/profile",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Validate and persist contact fields; email change handled by IdP verification; audit.\n\nUSER self",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-007 Registration GET /api/v1/registrations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/registrations",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Filter owner-scoped list; stable pagination; no other owner records.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-008 Registration GET /api/v1/registrations/{registrationId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Load metadata, authors, versions, manifests, certificate and permitted transfer history.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-009 Registration POST /api/v1/registrations",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registrations",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Validate metadata and claimants; transaction creates registration and initial version.\n\nUSER",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"First work\",\n  \"category\": \"LITERARY\",\n  \"creationDate\": \"2025-01-01\",\n  \"authors\": [\n    {\n      \"fullName\": \"Alex Example\",\n      \"role\": \"author\",\n      \"country\": \"GB\",\n      \"isPrimaryClaimant\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-010 Upload POST /api/v1/uploads/multipart/init",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/uploads/multipart/init",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Reserve quota atomically; allocate unique staging key and multipart session; issue short-lived part URLs.\n\nUSER authorized target",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetType\": \"REGISTRATION_VERSION\",\n  \"targetId\": \"{{targetId}}\",\n  \"fileName\": \"work.txt\",\n  \"mimeType\": \"text/plain\",\n  \"byteSize\": 1,\n  \"clientSha256\": \"{{clientSha256}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-011 Upload POST /api/v1/uploads/multipart/{uploadId}/complete",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/uploads/multipart/{{uploadId}}/complete",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Check part list, actual length and target; complete once, pin staging version ID; release quota on failure.\n\nUSER upload owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"etags\": [\n    {\n      \"partNumber\": 1,\n      \"etag\": \"{{etag}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-012 Update POST /api/v1/registrations/{registrationId}/updates",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/updates",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Only ACTIVE per source; reserve next version; carry forward exact sealed references; original priority date unchanged.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revisionNotes\": \"{{revisionNotes}}\",\n  \"carryForwardPreviousFiles\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-013 Renewal POST /api/v1/registrations/{registrationId}/renewals",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/renewals",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Quote eligible registration; compute max(expiry,now)+term; actual extension only after settlement and lock verification.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"extensionYears\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-014 Checkout POST /api/v1/checkout/quote",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/checkout/quote",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Server prices SKU/term/tax/shipping; validate ownership and eligibility; snapshot quote.\n\nUSER",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"itemType\": \"NEW_REGISTRATION\",\n      \"registrationId\": \"{{registrationId}}\",\n      \"quantity\": 1,\n      \"termYears\": 5,\n      \"versionId\": \"{{versionId}}\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-015 Checkout POST /api/v1/orders",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/orders",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Reprice/validate frozen quote and staged file set; commit order; create Stripe intent idempotently; recover partial failures.\n\nUSER",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"itemType\": \"NEW_REGISTRATION\",\n      \"registrationId\": \"{{registrationId}}\",\n      \"quantity\": 1,\n      \"termYears\": 5,\n      \"versionId\": \"{{versionId}}\"\n    }\n  ],\n  \"declarationAccepted\": true,\n  \"declarationVersion\": \"local-v1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-016 Orders GET /api/v1/orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "List own order and fulfillment statuses; links to receipts.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-017 Orders GET /api/v1/orders/{orderId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Read items, payment and tracking status, receipt and grants if eligible.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-018 Duplicate GET /api/v1/registrations/{registrationId}/duplicates/{grantId}/download",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/duplicates/{{grantId}}/download",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/zip"
+          }
+        ],
+        "description": "Verify current entitlement and grant expiry; atomic grant consumption; no-store; prefer authenticated streaming for strict download limit.\n\nUSER authorized grant",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-019 Certificate GET /api/v1/registrations/{registrationId}/certificate",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/certificate",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/pdf"
+          }
+        ],
+        "description": "Fetch signed immutable certificate for sealed version; verify owner; do not expose vault key.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-020 Orders GET /api/v1/orders/{orderId}/receipt",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/receipt",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/pdf"
+          }
+        ],
+        "description": "Retrieve receipt for settled order; retain original purchaser access after transfer.\n\nUSER order owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-021 Transfer POST /api/v1/registrations/{registrationId}/transfers",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/transfers",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Freeze conflicting actions; standard requires payment; inheritance requires scanned supporting evidence and review.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transferType\": \"STANDARD\",\n  \"toName\": \"{{toName}}\",\n  \"toEmail\": \"{{recipientEmail}}\",\n  \"reason\": \"{{reason}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-022 Transfer POST /api/v1/transfers/{transferId}/accept",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/transfers/{{transferId}}/accept",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Check verified email and approved/paid state; atomic ownership change, revoke old access, record audit, queue new cert.\n\nUSER verified intended transferee + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"acceptanceToken\": \"{{acceptanceToken}}\",\n  \"declarationAccepted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-023 Transfer POST /api/v1/transfers/{transferId}/cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/transfers/{{transferId}}/cancel",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Cancel before completion; release pending state; apply refund policy if already paid.\n\nUSER initiating owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-024 Payment POST /api/v1/webhooks/payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/webhooks/payment",
+        "header": [
+          {
+            "key": "Stripe-Signature",
+            "value": "{{stripeSignature}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Verify raw body signature and event account; persist inbox before ACK; deduplicate; reconcile amount/currency/intent; outbox triggers settlement.\n\nStripe signature",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{id}}\",\n  \"type\": \"{{type}}\",\n  \"created\": 1,\n  \"livemode\": true,\n  \"data\": {\n    \"object\": {}\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-025 Admin GET /api/v1/admin/orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/orders",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "List physical work queue; minimum PII; restricted role.\n\nFULFILLMENT_OPS",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-026 Admin PATCH /api/v1/admin/orders/{orderId}/fulfill",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/fulfill",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Check paid and eligible physical items; audit dispatch; notify customer.\n\nFULFILLMENT_OPS + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier\": \"{{courier}}\",\n  \"trackingNumber\": \"{{trackingNumber}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-027 Admin GET /api/v1/admin/transfers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/transfers",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "List inheritance review queue; restrict probate documents.\n\nADMIN compliance",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-028 Admin POST /api/v1/admin/transfers/{transferId}/verify",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/transfers/{{transferId}}/verify",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Require clean evidence and independent reviewer; approval triggers invitation, not immediate ownership change.\n\nADMIN compliance + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"APPROVED\",\n  \"complianceNotes\": \"{{complianceNotes}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-029 Public GET /api/v1/public/verify/{certificateCode}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/public/verify/{{certificateCode}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Verify certificate record/signature status, redact owner by default; no file access; throttle.\n\nPublic"
+      }
+    },
+    {
+      "name": "API-030 Account GET /api/v1/auth/oidc/start",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/oidc/start",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "BFF starts authorization code + PKCE, state and nonce; allowlisted redirect.\n\nPublic"
+      }
+    },
+    {
+      "name": "API-031 Account GET /api/v1/auth/oidc/callback",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/oidc/callback?code={{code}}&state={{state}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "BFF exchanges code; validates issuer/nonce; establishes session; no tokens in browser storage.\n\nPublic + OIDC state"
+      }
+    },
+    {
+      "name": "API-032 Account POST /api/v1/auth/mfa/verify",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/mfa/verify",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Only custom-login compatibility; delegate challenge to IdP; managed login handles MFA internally.\n\nPublic + challenge",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"challengeId\": \"{{challengeId}}\",\n  \"otp\": \"{{otp}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-033 Account POST /api/v1/auth/verify-email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/verify-email",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Delegate verification to IdP if custom flow retained; hosted login may replace this route.\n\nPublic + token",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-034 Account POST /api/v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Invalidate BFF session and refresh tokens as supported; redirect to IdP logout if needed.\n\nUSER session",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "API-035 Account POST /api/v1/auth/session/refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/session/refresh",
+        "header": [
+          {
+            "key": "X-XSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Rotate server-side session/refresh token; prefer automatic BFF renewal.\n\nUSER session",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "API-036 Registration PATCH /api/v1/registrations/{registrationId}",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Only draft edits before checkout freeze; optimistic locking.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-037 Registration DELETE /api/v1/registrations/{registrationId}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Cancel draft only; abort staging uploads; never delete sealed evidence.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-038 Upload GET /api/v1/uploads/multipart/{uploadId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/uploads/multipart/{{uploadId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Reconcile ListParts and app session; supports pause/resume.\n\nUSER upload owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-039 Upload POST /api/v1/uploads/multipart/{uploadId}/parts/refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/uploads/multipart/{{uploadId}}/parts/refresh",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Issue new URLs only for authorized pending parts; bound size/count and expiry.\n\nUSER upload owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"partNumbers\": [\n    1\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-040 Upload DELETE /api/v1/uploads/multipart/{uploadId}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/uploads/multipart/{{uploadId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Abort active multipart; release reservation; background reconciliation for orphan uploads.\n\nUSER upload owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-041 Upload DELETE /api/v1/registrations/{registrationId}/versions/{versionId}/files/{fileId}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/versions/{{versionId}}/files/{{fileId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Remove draft staged reference only; no sealed or frozen files; audit.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-042 Upload PUT <presigned S3 part URL>",
+      "request": {
+        "method": "PUT",
+        "url": "{{presignedUrl}}",
+        "header": [],
+        "description": "Browser directly uploads exact signed part; do not attach app JWT or cookie.\n\nSigV4 presigned",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": ""
+          }
+        },
+        "protocolProfileBehavior": {
+          "disableCookies": true
+        }
+      }
+    },
+    {
+      "name": "API-043 Registration GET /api/v1/registrations/{registrationId}/versions/{versionId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/versions/{{versionId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Show progress and manifest for selected version; authorize both IDs.\n\nUSER owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-044 Payment POST /api/v1/orders/{orderId}/payment/retry",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/payment/retry",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Reconcile existing intent before creating replacement; no duplicate charge; frozen quote rules.\n\nUSER order owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-045 Payment POST /api/v1/orders/{orderId}/cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Only cancellable unpaid order; coordinate Stripe cancellation race and unfreeze draft.\n\nUSER order owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-046 Duplicate GET /api/v1/orders/{orderId}/duplicate-grants",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/duplicate-grants",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "List ready archives, expiry and remaining claims; no durable signed URLs.\n\nUSER order owner + current entitlement",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-047 Duplicate POST /api/v1/registrations/{registrationId}/duplicates/{grantId}/claim",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registrations/{{registrationId}}/duplicates/{{grantId}}/claim",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Atomic count increment; bind claim to session; authenticated stream; prevent replay beyond agreed policy.\n\nUSER authorized grant + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-048 Transfer POST /api/v1/transfer-evidence/drafts",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/transfer-evidence/drafts",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Create authorized evidence container before multipart init; resolves circular transfer-upload dependency.\n\nUSER initiating owner + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationId\": \"{{registrationId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-049 Transfer GET /api/v1/transfers/{transferId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/transfers/{{transferId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Return role-appropriate transfer status; redact compliance notes and third-party PII.\n\nUSER initiator or verified transferee",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-050 Transfer GET /api/v1/transfers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/transfers",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "List incoming/outgoing transfers for verified participant.\n\nUSER participant",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-051 Transfer POST /api/v1/transfers/{transferId}/resend-invitation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/transfers/{{transferId}}/resend-invitation",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Only paid/approved pending acceptance; rotate single-use invitation token; throttle.\n\nUSER initiating owner",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-052 Admin GET /api/v1/admin/transfers/{transferId}/evidence/{fileId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/transfers/{{transferId}}/evidence/{{fileId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/octet-stream"
+          }
+        ],
+        "description": "Review clean evidence in isolated viewer; no inline active content; log access.\n\nADMIN compliance + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-053 Admin GET /api/v1/admin/audit-events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/audit-events",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Read audit metadata with restricted PII; no mutation route.\n\nADMIN audit",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-054 Admin POST /api/v1/admin/orders/{orderId}/reconcile",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/reconcile",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Read Stripe authoritative state and replay idempotent settlement; no manual paid override.\n\nADMIN payment + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"{{reason}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-055 Admin POST /api/v1/admin/jobs/{jobId}/retry",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/jobs/{{jobId}}/retry",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Replay eligible failed checkpoint after fix; never bypass scanning or sealing.\n\nADMIN operations + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"{{reason}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-056 Privacy POST /api/v1/account/privacy/exports",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/account/privacy/exports",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Generate authorized profile export; short-lived artifact; audit.\n\nUSER self + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-057 Privacy GET /api/v1/account/privacy/exports/{requestId}",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/account/privacy/exports/{{requestId}}",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Owner-scoped export retrieval; no deposited files by default; no-store.\n\nUSER self",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-058 Privacy POST /api/v1/account/privacy/erasure-requests",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/account/privacy/erasure-requests",
+        "header": [
+          {
+            "key": "X-Request-ID",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Legal review of erasure versus retention; never shorten Compliance Mode lock.\n\nUSER self + step-up",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-059 Operations GET /actuator/health/liveness",
+      "request": {
+        "method": "GET",
+        "url": "{{managementUrl}}/actuator/health/liveness",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Process health; no remote dependency checks in liveness.\n\nInternal platform only",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-060 Operations GET /actuator/health/readiness",
+      "request": {
+        "method": "GET",
+        "url": "{{managementUrl}}/actuator/health/readiness",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Traffic readiness; check critical local dependencies, not optional TSA/Stripe.\n\nInternal platform only",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-061 Operations GET /actuator/prometheus",
+      "request": {
+        "method": "GET",
+        "url": "{{managementUrl}}/actuator/prometheus",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/plain"
+          }
+        ],
+        "description": "Scrape low-cardinality metrics; no public exposure or PII.\n\nInternal monitoring identity",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

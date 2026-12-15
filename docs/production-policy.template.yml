@@ -1,0 +1,43 @@
+# Copy outside the repository. Replace every null and empty collection with
+# approved values and set COPYRIGHT_POLICY_FILE to the copy's absolute path.
+# No development prices, durations, delivery regions or retention rules are implied.
+copyright:
+  policy:
+    # Integer GBP pence before tax. Enter a deliberate zero only for an approved free item.
+    prices:
+      "[NEW_REGISTRATION_5]": null
+      "[NEW_REGISTRATION_10]": null
+      "[REGISTRATION_UPDATE]": null
+      "[RENEWAL_5]": null
+      "[RENEWAL_10]": null
+      "[PAPER_CERTIFICATE]": null
+      "[NOTICE_LABELS_SHEET]": null
+      "[DUPLICATE_WORK_DIGITAL]": null
+      "[DUPLICATE_WORK_CD]": null
+      "[DUPLICATE_WORK_USB]": null
+      "[STANDARD_TRANSFER]": null
+      "[INHERITANCE_TRANSFER]": null
+    tax-basis-points: null  # 0 through 10000
+    # For each approved destination use a bracketed two-letter uppercase
+    # country code as the key, with a pence amount and Java postal regex respectively.
+    delivery: {}
+    postal-patterns: {}
+    declaration-version: null
+    max-primary-claimants: null
+    retention-years: null  # Review Object Lock consequences before applying
+    max-downloads: null
+    # Supply positive Spring durations, with explicit units.
+    download-validity: null
+    quote-validity: null
+    invitation-validity: null
+    claim-validity: null
+    upload-validity: null
+    max-file-bytes: null
+    max-account-staging-bytes: null
+    part-size-bytes: null  # 5242880 through 5368709120, at most 10000 parts per file
+    allowed-mime-types: []
+    # Supported policies are REJECT_PAID_CANCELLATION and FULL_BEFORE_ACCEPTANCE.
+    refund-policy: null
+    reference-prefix: null
+    # Only RETAIN_VERSION_VALIDITY is implemented.
+    certificate-supersession-policy: null

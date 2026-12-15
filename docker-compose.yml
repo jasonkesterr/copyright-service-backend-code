@@ -1,0 +1,72 @@
+name: copyright-service
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: copyright
+      POSTGRES_DB: copyright
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run scripts/setup-local.sh}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U copyright"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  mail:
+    image: axllent/mailpit:v1.27.9
+    ports: ["127.0.0.1:1025:1025","127.0.0.1:8025:8025"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev","--import-realm","--hostname=http://127.0.0.1:8081"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+    volumes:
+      - ./infra/copyright-realm.json:/opt/keycloak/data/import/copyright-realm.json:ro
+      - ./target/copyright-service-0.0.1-SNAPSHOT-keycloak-provider.jar:/opt/keycloak/providers/copyright-provider.jar:ro
+    ports: ["127.0.0.1:8081:8080"]
+    depends_on: [mail]
+  storage:
+    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    environment:
+      RUSTFS_ACCESS_KEY: ${AWS_ACCESS_KEY_ID:?}
+      RUSTFS_SECRET_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_REGION: eu-west-2
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["127.0.0.1:9000:9000","127.0.0.1:9001:9001"]
+    volumes: [objects:/data]
+  buckets:
+    image: amazon/aws-cli:2.27.49
+    depends_on: [storage]
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+      AWS_DEFAULT_REGION: eu-west-2
+      AWS_ENDPOINT_URL: http://storage:9000
+      AWS_EC2_METADATA_DISABLED: "true"
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        for attempt in {1..30}; do aws s3api list-buckets >/dev/null 2>&1 && break; sleep 2; done
+        aws s3api head-bucket --bucket copyright-staging 2>/dev/null || aws s3api create-bucket --bucket copyright-staging --create-bucket-configuration LocationConstraint=eu-west-2
+        aws s3api put-bucket-versioning --bucket copyright-staging --versioning-configuration Status=Enabled
+        aws s3api head-bucket --bucket copyright-vault 2>/dev/null || aws s3api create-bucket --bucket copyright-vault --object-lock-enabled-for-bucket --create-bucket-configuration LocationConstraint=eu-west-2
+        aws s3api get-object-lock-configuration --bucket copyright-vault
+  antivirus:
+    image: clamav/clamav:stable
+    ports: ["127.0.0.1:3310:3310"]
+    volumes: [virusdb:/var/lib/clamav]
+  tsa:
+    image: python:3.13-slim
+    volumes:
+      - ./infra/tsa.py:/app/tsa.py:ro
+      - ./secrets/tsa:/tsa
+    command: ["python","/app/tsa.py"]
+    ports: ["127.0.0.1:8083:8083"]
+volumes:
+  pgdata:
+  objects:
+  virusdb:

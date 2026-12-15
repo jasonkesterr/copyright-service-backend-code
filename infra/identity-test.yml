@@ -1,0 +1,34 @@
+# Disposable identity acceptance only. Start with scripts/test-identity-local.py.
+services:
+  postgres:
+    cpus: 0.1
+    dns: ["127.0.0.1"]
+    ports: !override ["127.0.0.1:55433:5432"]
+    environment:
+      POSTGRES_DB: ukcs_identity_test
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs:
+          size: 268435456
+  mail:
+    cpus: 0.1
+    dns: ["127.0.0.1"]
+  keycloak:
+    cpus: 0.1
+    dns: ["127.0.0.1"]
+    mem_limit: 1400m
+    environment:
+      JAVA_OPTS_APPEND: "-XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -Xmx640m"
+  storage:
+    cpus: 0.1
+    dns: ["127.0.0.1"]
+    volumes: !override
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          size: 134217728
+          mode: 01777
+  buckets:
+    cpus: 0.1
+    dns: ["127.0.0.1"]

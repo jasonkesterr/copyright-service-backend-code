@@ -1,0 +1,7 @@
+spring:
+  config.import: 'file:${COPYRIGHT_POLICY_FILE}'
+springdoc:
+  api-docs.enabled: true
+  swagger-ui.enabled: true
+copyright:
+  stripe.live: false

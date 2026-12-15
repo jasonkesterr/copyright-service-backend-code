@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: copyright-service
+  profiles:
+    default: prod
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/copyright}
+    username: ${DB_USER:copyright}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    clean-disabled: true
+  mail:
+    host: ${SMTP_HOST:127.0.0.1}
+    port: ${SMTP_PORT:1025}
+  session:
+    jdbc:
+      initialize-schema: never
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
+  error:
+    include-stacktrace: never
+    include-message: never
+management:
+  server:
+    address: ${MANAGEMENT_ADDRESS:127.0.0.1}
+    port: ${MANAGEMENT_PORT:9081}
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health:
+    show-details: never
+    probes.enabled: true
+    group:
+      liveness.include: livenessState
+      readiness.include: readinessState,db
+springdoc:
+  swagger-ui.url: /openapi.json
+  api-docs.enabled: false
+  swagger-ui.enabled: false
+copyright:
+  identity:
+    issuer: ${OIDC_ISSUER}
+    jwk-uri: ${copyright.identity.issuer}/protocol/openid-connect/certs
+    audience: ${OIDC_AUDIENCE:copyright-service}
+    client-id: ${OIDC_CLIENT_ID:copyright-service}
+    client-secret: ${OIDC_CLIENT_SECRET}
+    callback-uri: ${OIDC_CALLBACK}
+    return-paths: ${RETURN_PATHS:/}
+  storage:
+    region: ${AWS_REGION:eu-west-2}
+    staging-bucket: ${STAGING_BUCKET}
+    vault-bucket: ${VAULT_BUCKET}
+    kms-key: ${S3_KMS_KEY:}
+  security:
+    session-encryption-key: ${SESSION_ENCRYPTION_KEY}
+    requests-per-minute: ${SENSITIVE_REQUESTS_PER_MINUTE:30}
+  antivirus:
+    host: ${CLAMAV_HOST:127.0.0.1}
+    port: ${CLAMAV_PORT:3310}
+  mail.from: ${MAIL_FROM}
+  transfer.invitation-url: ${INVITATION_URL}
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+    account: ${STRIPE_ACCOUNT:}
+    live: false
+  tsa:
+    url: ${TSA_URL}
+    trust-pem: ${TSA_TRUST_PEM}
+  signing:
+    pkcs12: ${SIGNING_STORE:}
+    pkcs12-password: ${SIGNING_PASSWORD:}
+    certificate-pem: ${SIGNING_CERT_PEM:}
+    kms-key: ${SIGNING_KMS_KEY:}
+logging:
+  level:
+    org.springframework.web: WARN
+    org.hibernate.orm.jdbc.bind: OFF
+    software.amazon.awssdk: WARN
+    com.stripe: WARN
