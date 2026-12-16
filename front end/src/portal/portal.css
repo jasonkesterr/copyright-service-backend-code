@@ -1,0 +1,53 @@
+.vault{--ink:#f3f8fb;--a:#58e4cf;--muted:#adc0d1;--border:#304255;min-height:100vh;background:#0b121c;color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-wrap:anywhere;color-scheme:dark}
+.vault header{display:flex;justify-content:space-between;align-items:center;padding:16px max(4vw,calc((100% - 1240px)/2));border-bottom:1px solid var(--border);background:#101a28;gap:18px}
+.vault header img{width:178px;max-height:66px;object-fit:contain}
+.vault .layout{max-width:1240px;margin:auto;display:grid;grid-template-columns:216px minmax(0,1fr);gap:6%;padding:48px 26px 90px}
+.vault .public{display:block;max-width:660px}
+.vault a,.vault nav a,.vault button,.vault .btn,.vault .row{display:inline-flex;align-items:center;gap:10px}
+.vault a,.vault summary{color:var(--a);cursor:pointer}
+.vault a:hover,.vault summary:hover{text-decoration:underline;text-underline-offset:4px}
+.vault .row{flex-wrap:wrap;max-width:100%}
+.vault svg{width:19px;height:19px;flex:none}
+.vault nav a{padding:12px 16px;margin:1px 0;color:var(--muted);width:100%;border-radius:10px}
+.vault nav a[aria-current],.vault nav a:hover{color:var(--a);background:#182b36;text-decoration:none}
+.vault main{outline:none;min-width:0;animation:vaultIn .3s ease-out}
+.vault small{display:block;color:var(--a);letter-spacing:.095em;font-size:.79rem;margin-bottom:12px}
+.vault h1,.vault h2{font-family:'Playfair Display',Georgia,serif;line-height:1.23}
+.vault h1{font-size:clamp(2.2rem,4vw,3.25rem);margin:10px 0 24px}
+.vault h2{font-size:1.75rem;margin-bottom:14px}
+.vault h3{font-size:1.25rem;font-weight:600;margin:6px 0}
+.vault p{margin:12px 0 18px;color:var(--muted)}
+.vault section,.vault details,.vault article{background:#131e2c;border:1px solid var(--border);border-radius:16px;margin:18px 0;padding:clamp(17px,3vw,30px)}
+.vault article,.vault details{padding:18px 22px}
+.vault section article,.vault section section{background:#0f1925}
+.vault .drop{border:1px dashed #499d98}
+.vault code{font-size:.89rem;color:var(--muted);word-break:break-all}
+.vault .pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vault label{display:block;margin-bottom:18px;font-size:16px;max-width:100%}
+.vault input:not([type=checkbox]),.vault textarea,.vault select{display:block;width:100%;background:#0a131f;color:#fff;border:1px solid #465970;border-radius:8px;padding:11px;margin-top:6px;min-width:0}
+.vault input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--a)}
+.vault .btn,.vault button{padding:11px 18px;border-radius:9px;background:var(--a);color:#071b22;font-weight:650;justify-content:center;margin:6px 4px 16px 0;font-size:16px;transition:background .18s}
+.vault .quiet,.vault .inlineAction.danger button{background:#1b3440;color:var(--a)}
+.vault .inlineAction.danger button{color:#ffbda9;background:#382736}
+.vault button:hover:not(:disabled),.vault .btn:hover{background:#96f6e7;color:#111b28;text-decoration:none}
+.vault button:disabled{cursor:not-allowed;opacity:.57}
+.vault .inlineAction{display:inline-block;max-width:100%}
+.vault [role=alert]{color:#ffd1b8;padding:12px 0}
+.vault :focus-visible:not(main){outline:3px solid #fff;outline-offset:3px}
+.vault dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.vault dl div:last-child{font-size:1.4rem;color:var(--a)}
+.vault progress{display:block;width:100%;accent-color:var(--a)}
+@keyframes vaultIn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.vault main{animation:none}}
+@media(max-width:800px){
+.vault .layout{display:block;padding:22px 17px 64px}
+.vault nav{display:flex;overflow:auto;gap:8px;align-items:center;margin-bottom:24px;padding:5px}
+.vault nav a,.vault nav .btn,.vault nav button,.vault nav form{margin:0;flex:none;width:auto;white-space:nowrap}
+.vault .pair{display:block}
+.vault header img{width:125px}
+.vault header .row{justify-content:flex-end;font-size:14px}
+.vault header .row a{max-width:100%}
+.vault header .row svg{display:none}
+.vault header{gap:12px}
+.vault .row>*{min-width:0}
+}

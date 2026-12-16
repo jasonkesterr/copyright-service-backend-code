@@ -51,7 +51,7 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
-        "http://127.0.0.1:8080/api/v1/auth/oidc/callback"
+        "http://127.0.0.1:8080/api/v1/auth/oidc/callback", "http://127.0.0.1:4180/api/v1/auth/oidc/callback"
       ],
       "attributes": {
         "copyright.compat": "true",

@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* UK Copyrights Theme - Dark Blue, Gold & White */
+    --background: 220 30% 8%;
+    --foreground: 0 0% 98%;
+
+    --card: 220 30% 12%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 220 30% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    /* Navy Blue Primary */
+    --primary: 220 60% 20%;
+    --primary-foreground: 0 0% 98%;
+
+    /* Gold Accent */
+    --accent: 170 69% 55%;
+    --accent-foreground: 220 30% 8%;
+
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 0 0% 90%;
+
+    --muted: 220 25% 18%;
+    --muted-foreground: 220 15% 65%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 25% 20%;
+    --input: 220 25% 18%;
+    --ring: 170 69% 55%;
+
+    --radius: 0.5rem;
+
+    /* Custom Colors */
+    --navy-dark: 220 40% 6%;
+    --navy: 220 40% 12%;
+    --navy-light: 220 35% 18%;
+    --gold: 170 69% 55%;
+    --gold-light: 170 75% 65%;
+    --gold-dark: 170 65% 45%;
+    --cream: 40 30% 95%;
+
+    /* Gradients */
+    --gradient-gold: linear-gradient(135deg, hsl(170, 69%, 55%) 0%, hsl(170, 75%, 65%) 100%);
+    --gradient-navy: linear-gradient(180deg, hsl(220, 40%, 6%) 0%, hsl(220, 40%, 12%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(220, 40%, 6%) 0%, hsl(220, 40%, 15%) 50%, hsl(220, 40%, 8%) 100%);
+
+    /* Shadows */
+    --shadow-gold: 0 4px 30px hsl(170 69% 55% / 0.15);
+    --shadow-card: 0 4px 20px hsl(220 40% 6% / 0.5);
+    --shadow-elevated: 0 20px 60px hsl(220 40% 6% / 0.6);
+
+    /* Sidebar */
+    --sidebar-background: 220 40% 8%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-primary: 170 69% 55%;
+    --sidebar-primary-foreground: 220 30% 8%;
+    --sidebar-accent: 220 30% 15%;
+    --sidebar-accent-foreground: 0 0% 90%;
+    --sidebar-border: 220 25% 20%;
+    --sidebar-ring: 170 69% 55%;
+  }
+
+  .dark {
+    /* Same as root - site is dark themed */
+    --background: 220 30% 8%;
+    --foreground: 0 0% 98%;
+    --card: 220 30% 12%;
+    --card-foreground: 0 0% 98%;
+    --popover: 220 30% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 220 60% 20%;
+    --primary-foreground: 0 0% 98%;
+    --accent: 170 69% 55%;
+    --accent-foreground: 220 30% 8%;
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 220 25% 18%;
+    --muted-foreground: 220 15% 65%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 25% 20%;
+    --input: 220 25% 18%;
+    --ring: 170 69% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2 {
+    font-family: 'Playfair Display', serif;
+  }
+
+  h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+
+  .font-body {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .text-gradient-gold {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(170, 69%, 55%) 0%, hsl(170, 75%, 65%) 100%);
+  }
+
+  .bg-gradient-gold {
+    background: linear-gradient(135deg, hsl(170, 69%, 55%) 0%, hsl(170, 75%, 65%) 100%);
+  }
+
+  .bg-gradient-navy {
+    background: linear-gradient(180deg, hsl(220, 40%, 6%) 0%, hsl(220, 40%, 12%) 100%);
+  }
+
+  .bg-gradient-hero {
+    background: linear-gradient(135deg, hsl(220, 40%, 6%) 0%, hsl(220, 40%, 15%) 50%, hsl(220, 40%, 8%) 100%);
+  }
+
+  .border-gold {
+    border-color: hsl(170, 69%, 55%);
+  }
+
+  .shadow-gold {
+    box-shadow: 0 4px 30px hsl(170 69% 55% / 0.15);
+  }
+
+  .shadow-gold-lg {
+    box-shadow: 0 8px 40px hsl(170 69% 55% / 0.25);
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 30px hsl(170 69% 55% / 0.3), 0 0 60px hsl(170 69% 55% / 0.15);
+  }
+}
+
+@layer components {
+  .section-padding {
+    @apply py-32 md:py-32 lg:py-32;
+  }
+
+  .container-narrow {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .heading-xl {
+    @apply font-display text-5xl md:text-6xl lg:text-7xl font-normal tracking-tight leading-tight;
+  }
+
+  .heading-lg {
+    @apply font-display text-4xl md:text-5xl lg:text-6xl font-normal tracking-tight leading-tight;
+  }
+
+  .heading-md {
+    @apply font-body text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight;
+  }
+
+  .body-lg {
+    @apply font-body text-lg md:text-xl text-muted-foreground leading-relaxed font-normal;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:translate-y-[-4px] hover:shadow-gold;
+  }
+}

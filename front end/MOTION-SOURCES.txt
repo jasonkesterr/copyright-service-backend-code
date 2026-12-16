@@ -1,0 +1,36 @@
+FREE MOTION ASSETS — local refinement, 8 December 2026
+
+Provider: useAnimations, https://useanimations.com/
+License: MIT, https://useanimations.com/licencing-and-terms
+License notice: dist/assets/motion/LICENSE.txt
+
+Original assets (downloaded directly, no account required):
+File Text: https://useanimations.com/icons/file-text
+JSON: https://useanimations.com/icons/file-text.json
+Upload: https://useanimations.com/icons/upload
+JSON: https://useanimations.com/icons/upload.json
+Check Circle: https://useanimations.com/icons/check-circle
+JSON: https://useanimations.com/icons/check-circle.json
+
+The JSON originals are retained in dist/assets/motion/. data.js embeds the same
+data for module loading without fetch, so connect-src 'none' remains intact.
+Artwork is rendered in the portal's teal palette using CSS. Original geometry
+and animation keyframes are retained. Playback is one-shot, not an infinite loop.
+The document card composition surrounding the File Text icon is original UI.
+
+Renderer: Airbnb / Bodymovin lottie-web 5.13.0, light SVG build, MIT.
+Source: https://github.com/airbnb/lottie-web/tree/v5.13.0
+Download: https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie_light.min.js
+License notice: dist/assets/vendor/lottie-LICENSE.md
+Renderer SHA-256:
+9588432bec30c8ef8200bac4a67d8aaad881047bc2a6c9fa624d90ec96402410
+
+All runtime assets are served from the local website; there are no CDN requests,
+external animation embeds, tracking calls or changes to the demo payment system.
+Reduced-motion users receive the final still frame. Motion pauses offscreen and
+while the tab is hidden. Players are destroyed on each route render.
+
+Used on: homepage document composition and feature icons; sign-in document
+panel; file selection area; account/payment confirmation icons.
+
+The initial refinement was local only; subsequent publication was explicitly requested. The homepage replay control was removed on 9 December 2026.

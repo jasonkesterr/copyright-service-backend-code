@@ -1,26 +1,13 @@
-/target/
-.env
-.env.*
-!.env.example
+.work/
+.env*
+node_modules/
+dist/
 *.log
-.idea/
-.vscode/
-*.iml
-/local-data/
-/secrets/
-
-# Local distribution copies, caches and credentials
-/copyright-service-source/
-/copyright-service-source.zip
-__pycache__/
-*.py[cod]
 *.p12
-*.pfx
-*.jks
 *.key
 *.pem
+secrets/
+__pycache__/
+.cache/
 
-# Per-node transaction recovery state
-/ObjectStore/
-/PutObjectStoreDirHere/
-/*.dump
+outputs/
