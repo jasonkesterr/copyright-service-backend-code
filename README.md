@@ -15,7 +15,7 @@ This repository combines the local registration portal with the Copyrights UK RE
 Install JDK 25, Docker with Compose v2, Node.js 22 or 24, npm, Python 3, OpenSSL and curl. Point `COPYRIGHT_JAVA_HOME` at your JDK if it is outside `~/.local/share/copyright-toolchain/jdk-25`. Keep the backend-only stack stopped while using the integrated launcher because both use the same ports.
 
 ```bash
-git clone https://github.com/jasonkesterr/copyright-service-backend-code.git
+git clone --branch codex/integrated-web-application https://github.com/jasonkesterr/copyright-service-backend-code.git
 cd copyright-service-backend-code
 ./start-local.sh
 ```

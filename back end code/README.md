@@ -19,7 +19,7 @@ For non-local profiles provision the owner and application roles separately, sup
 Use Git, Bash, Java 25, Docker Compose, Python 3 and OpenSSL. Set `COPYRIGHT_JAVA_HOME` to your JDK 25 directory before sourcing the environment script if it is outside `~/.local/share/copyright-toolchain/jdk-25`. Skip the clone and directory change if you are already in the project root.
 
 ```bash
-git clone https://github.com/jasonkesterr/copyright-service-backend-code.git
+git clone --branch codex/integrated-web-application https://github.com/jasonkesterr/copyright-service-backend-code.git
 cd copyright-service-backend-code
 cd 'back end code'
 source scripts/use-java25.sh
